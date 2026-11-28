@@ -153,6 +153,9 @@ def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     ship_n, ctl_n = OUT[HACK]
     shipped = bytearray(Path(a[0] if a else ROOT / "build" / ship_n).read_bytes())
+    sys.path.insert(0, str(ROOT.parent / "cfru-kit" / "tools"))   # Pokemon Legacy (2026-11-28): check the Legacy-off view
+    import cfru_legacy
+    shipped = cfru_legacy.legacy_off_view(shipped, HACK, ROOT)
     control = bytearray(Path(a[1] if len(a) > 1 else ROOT / "build" / ctl_n).read_bytes())
     checks = ub_checks() if HACK == "unbound" else rr_checks()
     fails = []

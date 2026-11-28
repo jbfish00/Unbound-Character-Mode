@@ -1,6 +1,6 @@
 # Pokémon Unbound: move, ability and stat changes
 
-> **Generated 2026-11-26** from the repo manifests by `make_change_docs.py`. Sections 1-3 are in the shipped release; section 4 (Planned) is **not in any release**.
+> **Generated 2026-11-27** from the repo manifests by `make_change_docs.py`. Sections 1-4 are in the shipped release (section 4 = the Pokémon Legacy balance pass, Unbound-Character-Mode, build 6094cb7a).
 >
 > Status: 15 cards pushed (8dbfdeb, build 584287cf).
 
@@ -443,11 +443,11 @@ Every move the hack changed is raised to the best value any generation gave it (
 
 **Not done yet in this engine:** Brick Break (hook), Disable / Encore / Taunt, Moody, Swallow, Explosion, Anger Point, Magic Guard, trapping abilities, Rapid Spin +1 Speed, Teleport, Healing Wish / Lunar Dance, Howl, Illuminate, Thrash, Moonlight / Morning Sun / Synthesis, Flail / Reversal, Psywave, Sticky Hold, Intrepid Sword / Dauntless Shield (binary arm). (CFRU.md bottom)
 
-## 4. Planned (NOT in any release)
+## 4. Pokémon Legacy balance pass (in the release)
 
-Everything below is the Pokémon Legacy balance pass (`game_plans/legacy_balance_2026-11-26/`): decisions are closed and the manifests are built, but it is not applied in this repo; nothing here ships until the apply step runs.
+Everything below is the Pokémon Legacy balance pass (`game_plans/legacy_balance_2026-11-26/`), applied on top of the best-version values above (Unbound-Character-Mode, build 6094cb7a). Rows the engine could not hold are listed as left out.
 
-### Planned: Pokémon Legacy move values (155 moves)
+### Pokémon Legacy move values (155 moves)
 
 `from` is the value in the release plus the best-version tier above; Legacy values below the hack's are not applied.
 
@@ -609,7 +609,7 @@ Everything below is the Pokémon Legacy balance pass (`game_plans/legacy_balance
 | Flying Press |  | 12 → 15 |  |  |  |  |
 | Sky Drop | 60 → 70 |  |  |  |  |  |
 
-**Planned move effects (18; candidates, the apply step checks each hack's current effect first):**
+**Move effects NOT applied (18; Legacy candidates left for a later tier):**
 
 - Vise Grip: stat:Attack-1 20% (emerald L.)
 - Razor Wind: one turn + 100% trapping (bind-style), keep power/crit/targeting (user note)
@@ -632,7 +632,7 @@ Everything below is the Pokémon Legacy balance pass (`game_plans/legacy_balance
 
 **Skipped (2):** Night Shade (power 1 is a placeholder (fixed/variable damage); Legacy yellow power 60 not applied); Beat Up (power 1 is a placeholder (fixed/variable damage); Legacy crystal power 20 not applied)
 
-### Planned: base stat changes (254 species)
+### base stat changes (254 species)
 
 Species Legacy changed get Legacy's per-stat delta on the hack's own line; a hack-customised line keeps the higher of each stat (user ruling 2026-11-26).
 
@@ -899,7 +899,7 @@ Species Legacy changed get Legacy's per-stat delta on the hack's own line; a hac
 
 Not built yet: 92 Mega / form stat rows.
 
-### Planned: species ability changes (219 slots)
+### species ability changes (199 slots)
 
 <details><summary>Show the ability table</summary>
 
@@ -945,8 +945,6 @@ Not built yet: 92 Mega / form stat rows.
 | Goldeen | 3 | Lightning Rod → Water Veil |
 | Seaking | 2 | Water Veil → Lightning Rod |
 | Seaking | 3 | Lightning Rod → Water Veil |
-| Electabuzz | 2 | (none) → Vital Spirit |
-| Magmar | 2 | (none) → Vital Spirit |
 | Vaporeon | 2 | Water Absorb → Hydration |
 | Vaporeon | 3 | Hydration → Storm Drain |
 | Jolteon | 2 | Volt Absorb → Motor Drive |
@@ -972,7 +970,6 @@ Not built yet: 92 Mega / form stat rows.
 | Girafarig | 2 | Sap Sipper → Scrappy |
 | Pineco | 2 | (none) → Aftermath |
 | Forretress | 2 | (none) → Aftermath |
-| Granbull | 2 | Quick Feet → Strong Jaw |
 | Qwilfish | 2 | Swift Swim → Intimidate |
 | Qwilfish | 3 | Intimidate → Swift Swim |
 | Corsola | 2 | Natural Cure → Regenerator |
@@ -981,8 +978,6 @@ Not built yet: 92 Mega / form stat rows.
 | Octillery | 3 | Moody → Sniper |
 | Phanpy | 2 | (none) → Oblivious |
 | Donphan | 2 | (none) → Battle Armor |
-| Elekid | 2 | (none) → Vital Spirit |
-| Magby | 2 | (none) → Vital Spirit |
 | Raikou | 1 | Pressure → Volt Absorb |
 | Raikou | 3 | Volt Absorb → Mold Breaker |
 | Entei | 1 | Pressure → Flash Fire |
@@ -997,8 +992,6 @@ Not built yet: 92 Mega / form stat rows.
 | Ho-Oh | 3 | Regenerator → Pressure |
 | Sceptile | 3 | Unburden → Harvest |
 | Shiftry | 3 | Pickpocket → Infiltrator |
-| Wingull | 3 | Rain Dish → Hydration |
-| Pelipper | 3 | Rain Dish → Drizzle |
 | Whismur | 3 | Rattled → Anticipation |
 | Loudred | 3 | Scrappy → Mold Breaker |
 | Exploud | 3 | Scrappy → Mold Breaker |
@@ -1008,7 +1001,6 @@ Not built yet: 92 Mega / form stat rows.
 | Wailord | 2 | Oblivious → Rain Dish |
 | Camerupt | 1 | Magma Armor → Flame Body |
 | Camerupt | 3 | Anger Point → Sheer Force |
-| Torkoal | 3 | Shell Armor → Drought |
 | Whiscash | 1 | Oblivious → Gluttony |
 | Shuppet | 2 | Frisk → Prankster |
 | Banette | 2 | Frisk → Prankster |
@@ -1017,7 +1009,6 @@ Not built yet: 92 Mega / form stat rows.
 | Huntail | 3 | Water Veil → Guts |
 | Gorebyss | 2 | (none) → Hydration |
 | Gorebyss | 3 | Hydration → Marvel Scale |
-| Regirock | 3 | Sturdy → Solid Rock |
 | Piplup | 3 | Defiant → Competitive |
 | Prinplup | 3 | Defiant → Competitive |
 | Empoleon | 3 | Defiant → Competitive |
@@ -1029,8 +1020,6 @@ Not built yet: 92 Mega / form stat rows.
 | Chatot | 2 | Tangled Feet → Soundproof |
 | Carnivine | 2 | (none) → Strong Jaw |
 | Lickilicky | 2 | Oblivious → Unaware |
-| Electivire | 2 | (none) → Vital Spirit |
-| Magmortar | 2 | (none) → Vital Spirit |
 | Leafeon | 3 | Chlorophyll → Sniper |
 | Glaceon | 2 | Snow Cloak → Ice Body |
 | Gliscor | 2 | Sand Veil → Sand Rush |
@@ -1057,7 +1046,6 @@ Not built yet: 92 Mega / form stat rows.
 | Panpour | 2 | (none) → Torrent |
 | Simipour | 2 | (none) → Torrent |
 | Musharna | 2 | Synchronize → Unaware |
-| Gigalith | 3 | Sand Force → Sand Stream |
 | Woobat | 1 | Unaware → Simple |
 | Woobat | 3 | Simple → Unaware |
 | Swoobat | 1 | Unaware → Simple |
@@ -1069,16 +1057,10 @@ Not built yet: 92 Mega / form stat rows.
 | Maractus | 2 | Chlorophyll → Sand Rush |
 | Maractus | 3 | Storm Drain → Skill Link |
 | Garbodor | 2 | Weak Armor → Regenerator |
-| Ducklett | 1 | Keen Eye → Hydration |
-| Swanna | 1 | Keen Eye → Hydration |
-| Vanillite | 3 | Weak Armor → Snow Cloak |
-| Vanillish | 3 | Weak Armor → Snow Cloak |
-| Vanilluxe | 3 | Weak Armor → Snow Warning |
 | Jellicent | 3 | Damp → Hydration |
 | Alomomola | 2 | Hydration → Regenerator |
 | Alomomola | 3 | Regenerator → Hydration |
 | Accelgor | 2 | Sticky Hold → Frisk |
-| Druddigon | 3 | Mold Breaker → Solid Rock |
 | Heatmor | 2 | Flash Fire → No Guard |
 | Kyurem | 1 | Pressure → Unnerve |
 | Kyurem | 2 | (none) → Unnerve |
@@ -1089,8 +1071,6 @@ Not built yet: 92 Mega / form stat rows.
 | Pyroar | 2 | Unnerve → Competitive |
 | Espurr | 2 | Infiltrator → Own Tempo |
 | Espurr | 3 | Own Tempo → Soundproof |
-| Spritzee | 1 | Healer → Aroma Veil |
-| Aromatisse | 1 | Healer → Aroma Veil |
 | Swirlix | 3 | Unburden → Gluttony |
 | Slurpuff | 3 | Unburden → Gluttony |
 | Malamar | 3 | Infiltrator → Moxie |
@@ -1127,9 +1107,11 @@ Not built yet: 92 Mega / form stat rows.
 
 </details>
 
+**Not written (8):** this engine stores a species' abilities in one byte and these abilities sit past id 255 (they exist only in its name table): Electabuzz slot 2 ((none) → Vital Spirit, keeps (none)); Magmar slot 2 ((none) → Vital Spirit, keeps (none)); Elekid slot 2 ((none) → Vital Spirit, keeps (none)); Magby slot 2 ((none) → Vital Spirit, keeps (none)); Regirock slot 3 (Sturdy → Solid Rock, keeps Sturdy); Electivire slot 2 ((none) → Vital Spirit, keeps (none)); Magmortar slot 2 ((none) → Vital Spirit, keeps (none)); Druddigon slot 3 (Mold Breaker → Solid Rock, keeps Mold Breaker).
+
 126 slots where the hack already holds something other than Legacy's old ability keep the hack's (user ruling).
 
-### Planned: learnset changes (3201 moves added, 3219 moves learned earlier)
+### learnset changes (3201 moves added, 3219 moves learned earlier)
 
 Moves this engine lacks (skipped): 136 entries across 20 moves.
 <details><summary>Show the learnset changes</summary>
@@ -1822,9 +1804,9 @@ Moves this engine lacks (skipped): 136 entries across 20 moves.
 
 </details>
 
-Engine learnset caps may stop adds short of this list (never overflow); Legacy learnset adds never remove a move.
+Legacy learnset adds never remove a move.
 
-### Planned: evolution changes (62)
+### evolution changes (62)
 
 - Poliwag → Poliwhirl: level 25 → 18 (yellow)
 - Goldeen → Seaking: level 33 → 26 (xy)

@@ -112,6 +112,11 @@ def main():
         orig = f.read()
     with open(BUILT, "rb") as f:
         rom = f.read()
+    # Pokemon Legacy (2026-11-28): the checks below pin every CM byte; Legacy's are checked by tools/tests/check_legacy.py.
+    # The view puts the CM_NO_LEGACY value back at the Legacy bytes only (after checking them), every other byte passes through.
+    sys.path.insert(0, os.path.join(ROOT, "..", "cfru-kit", "tools"))
+    import cfru_legacy
+    rom = bytes(cfru_legacy.legacy_off_view(rom, "unbound", ROOT))
 
     manifest = json.load(open(os.path.join(CM, "characters_manifest.json")))
     chars = manifest["characters"] if isinstance(manifest, dict) else manifest

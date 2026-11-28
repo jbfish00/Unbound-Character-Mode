@@ -1535,6 +1535,27 @@ def main():
     _bc = bpatch.apply(rom, bpatch.load(os.path.join(ROOT, "tools", "character_mode", "behaviour_cards.json")))
     print(f"behaviour cards: {sum(_bc.values())} edits, {len(_bc)} cards")
 
+    # Pokemon Legacy balance pass (2026-11-28): ../cfru-kit/tools/cfru_legacy.py, rows tools/character_mode/legacy_changes.json
+    # (= game_plans/legacy_balance_2026-11-26/slices/legacy_unbound.json). Last writer: its move rows stack on the
+    # best-version values, its learnset lists go to the blob in cfru_legacy.HACKS (0x09FF0000-0x0A000000, past FT_TEXT_ADDR).
+    # CM_NO_LEGACY=1 builds the control (build/unbound-cm_nolegacy.gba = the previous release; .sha1 and BPS left alone).
+    if os.environ.get("CM_NO_LEGACY") == "1" or os.environ.get("CM_NO_MOVEBEST") == "1":
+        if os.environ.get("CM_NO_LEGACY") == "1":
+            out = os.path.join(BUILD, "unbound-cm_nolegacy.gba")
+            with open(out, "wb") as f:
+                f.write(rom)
+            print(f"wrote {out} sha1 {sha1(rom)} (CM_NO_LEGACY control)")
+            return
+    else:
+        sys.path.insert(0, os.path.join(ROOT, "..", "cfru-kit", "tools"))
+        import cfru_legacy
+        with open(ROM, "rb") as f:
+            _base = f.read()
+        _lg = cfru_legacy.apply(rom, "unbound", os.path.join(ROOT, "tools", "character_mode", "legacy_changes.json"), movepatch,
+                                json.load(open(os.path.join(ROOT, "tools", "character_mode", "move_changes.json")))["type_map"], _base)
+        print("legacy: moves %(moves)d stats %(stats)d abilities %(abilities)d (unslottable %(abilities_unslottable)s) "
+              "evo %(evo)s learnsets %(learn_species)d species + %(shared_forms)d forms, blob %(blob)s, longest %(longest)s" % _lg)
+
     # 8. outputs
     out = os.path.join(BUILD, "unbound-cm.gba")
     with open(out, "wb") as f:
