@@ -1555,6 +1555,22 @@ def main():
                                 json.load(open(os.path.join(ROOT, "tools", "character_mode", "move_changes.json")))["type_map"], _base)
         print("legacy: moves %(moves)d stats %(stats)d abilities %(abilities)d (unslottable %(abilities_unslottable)s) "
               "evo %(evo)s learnsets %(learn_species)d species + %(shared_forms)d forms, blob %(blob)s, longest %(longest)s" % _lg)
+        # Legacy TM / tutor compat + egg moves (user rulings 2026-11-28): ../cfru-kit/tools/cfru_compat.py, rows
+        # tools/character_mode/legacy_compat.json (= LEGACY_COMPAT_MANIFEST.json "unbound"); egg table into the Legacy blob
+        # after the learnset lists. CM_NO_COMPAT=1 builds the control (build/unbound-cm_nocompat.gba = the previous release
+        # 6094cb7a; .sha1 and BPS left alone).
+        if os.environ.get("CM_NO_COMPAT") == "1":
+            out = os.path.join(BUILD, "unbound-cm_nocompat.gba")
+            with open(out, "wb") as f:
+                f.write(rom)
+            print(f"wrote {out} sha1 {sha1(rom)} (CM_NO_COMPAT control)")
+            return
+        import cfru_compat
+        _cp = cfru_compat.apply(rom, "unbound", json.load(open(os.path.join(ROOT, "tools", "character_mode", "legacy_compat.json"))),
+                                _base, cfru_compat.blob_tail(_lg), cfru_legacy.HACKS["unbound"]["blob"][1])
+        print("compat: TM/tutor bits set %(teach_set)d (present %(teach_present)d, untaught %(teach_untaught)d), egg moves "
+              "+%(egg_add)d (present %(egg_present)d, new lists %(egg_new_species)d, capped %(egg_capped)d), table "
+              "%(egg_table)s, longest %(egg_longest)d" % _cp)
 
     # 8. outputs
     out = os.path.join(BUILD, "unbound-cm.gba")
