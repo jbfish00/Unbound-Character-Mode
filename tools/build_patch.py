@@ -1571,6 +1571,17 @@ def main():
         print("compat: TM/tutor bits set %(teach_set)d (present %(teach_present)d, untaught %(teach_untaught)d), egg moves "
               "+%(egg_add)d (present %(egg_present)d, new lists %(egg_new_species)d, capped %(egg_capped)d), table "
               "%(egg_table)s, longest %(egg_longest)d" % _cp)
+        # Legacy FORM / Mega stat tier (2026-11-29): cfru_legacy.apply_forms(), rows tools/character_mode/legacy_forms.json
+        # (= LEGACY_FORMS_MANIFEST.json "unbound"). CM_NO_LEGACY_FORMS=1 builds the control (build/unbound-cm_noforms.gba =
+        # the previous release 27036220; .sha1 and BPS left alone).
+        if os.environ.get("CM_NO_LEGACY_FORMS") == "1":
+            out = os.path.join(BUILD, "unbound-cm_noforms.gba")
+            with open(out, "wb") as f:
+                f.write(rom)
+            print(f"wrote {out} sha1 {sha1(rom)} (CM_NO_LEGACY_FORMS control)")
+            return
+        _fm = cfru_legacy.apply_forms_root(rom, "unbound", ROOT)
+        print("legacy forms: %(form_stats)d form-tier stats on %(form_slots)d slots" % _fm)
 
     # 8. outputs
     out = os.path.join(BUILD, "unbound-cm.gba")

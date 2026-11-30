@@ -1,0 +1,2817 @@
+{
+ "_doc": "Pokemon Legacy FORM / Mega stat tier (character-hacks-d9, 2026-11-29) = game_plans/legacy_balance_2026-11-26/LEGACY_FORMS_MANIFEST.json[\"unbound\"] rows; applied by ../cfru-kit/tools/cfru_legacy.py apply_forms() after the compat step. hack_id = species id in gBaseStats (forms are their own species ids in CFRU).",
+ "hack": "unbound",
+ "stats": [
+  {
+   "species": "Blastoise",
+   "form": "Mega",
+   "hack_id": 872,
+   "field": "specialAttack",
+   "from": 135,
+   "to": 145,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Alakazam",
+   "form": "Mega",
+   "hack_id": 875,
+   "field": "specialDefense",
+   "from": 105,
+   "to": 115,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Ampharos",
+   "form": "Mega",
+   "hack_id": 884,
+   "field": "defense",
+   "from": 105,
+   "to": 115,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Ampharos",
+   "form": "Mega",
+   "hack_id": 884,
+   "field": "specialDefense",
+   "from": 110,
+   "to": 120,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown",
+   "form": "A (shared line)",
+   "hack_id": 201,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown",
+   "form": "A (shared line)",
+   "hack_id": 201,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown",
+   "form": "A (shared line)",
+   "hack_id": 201,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown",
+   "form": "A (shared line)",
+   "hack_id": 201,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown",
+   "form": "A (shared line)",
+   "hack_id": 201,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown",
+   "form": "A (shared line)",
+   "hack_id": 201,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown B",
+   "form": "A (shared line)",
+   "hack_id": 413,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown B",
+   "form": "A (shared line)",
+   "hack_id": 413,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown B",
+   "form": "A (shared line)",
+   "hack_id": 413,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown B",
+   "form": "A (shared line)",
+   "hack_id": 413,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown B",
+   "form": "A (shared line)",
+   "hack_id": 413,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown B",
+   "form": "A (shared line)",
+   "hack_id": 413,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown C",
+   "form": "A (shared line)",
+   "hack_id": 414,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown C",
+   "form": "A (shared line)",
+   "hack_id": 414,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown C",
+   "form": "A (shared line)",
+   "hack_id": 414,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown C",
+   "form": "A (shared line)",
+   "hack_id": 414,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown C",
+   "form": "A (shared line)",
+   "hack_id": 414,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown C",
+   "form": "A (shared line)",
+   "hack_id": 414,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown D",
+   "form": "A (shared line)",
+   "hack_id": 415,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown D",
+   "form": "A (shared line)",
+   "hack_id": 415,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown D",
+   "form": "A (shared line)",
+   "hack_id": 415,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown D",
+   "form": "A (shared line)",
+   "hack_id": 415,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown D",
+   "form": "A (shared line)",
+   "hack_id": 415,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown D",
+   "form": "A (shared line)",
+   "hack_id": 415,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown E",
+   "form": "A (shared line)",
+   "hack_id": 416,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown E",
+   "form": "A (shared line)",
+   "hack_id": 416,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown E",
+   "form": "A (shared line)",
+   "hack_id": 416,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown E",
+   "form": "A (shared line)",
+   "hack_id": 416,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown E",
+   "form": "A (shared line)",
+   "hack_id": 416,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown E",
+   "form": "A (shared line)",
+   "hack_id": 416,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown F",
+   "form": "A (shared line)",
+   "hack_id": 417,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown F",
+   "form": "A (shared line)",
+   "hack_id": 417,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown F",
+   "form": "A (shared line)",
+   "hack_id": 417,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown F",
+   "form": "A (shared line)",
+   "hack_id": 417,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown F",
+   "form": "A (shared line)",
+   "hack_id": 417,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown F",
+   "form": "A (shared line)",
+   "hack_id": 417,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown G",
+   "form": "A (shared line)",
+   "hack_id": 418,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown G",
+   "form": "A (shared line)",
+   "hack_id": 418,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown G",
+   "form": "A (shared line)",
+   "hack_id": 418,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown G",
+   "form": "A (shared line)",
+   "hack_id": 418,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown G",
+   "form": "A (shared line)",
+   "hack_id": 418,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown G",
+   "form": "A (shared line)",
+   "hack_id": 418,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown H",
+   "form": "A (shared line)",
+   "hack_id": 419,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown H",
+   "form": "A (shared line)",
+   "hack_id": 419,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown H",
+   "form": "A (shared line)",
+   "hack_id": 419,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown H",
+   "form": "A (shared line)",
+   "hack_id": 419,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown H",
+   "form": "A (shared line)",
+   "hack_id": 419,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown H",
+   "form": "A (shared line)",
+   "hack_id": 419,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown I",
+   "form": "A (shared line)",
+   "hack_id": 420,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown I",
+   "form": "A (shared line)",
+   "hack_id": 420,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown I",
+   "form": "A (shared line)",
+   "hack_id": 420,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown I",
+   "form": "A (shared line)",
+   "hack_id": 420,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown I",
+   "form": "A (shared line)",
+   "hack_id": 420,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown I",
+   "form": "A (shared line)",
+   "hack_id": 420,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown J",
+   "form": "A (shared line)",
+   "hack_id": 421,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown J",
+   "form": "A (shared line)",
+   "hack_id": 421,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown J",
+   "form": "A (shared line)",
+   "hack_id": 421,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown J",
+   "form": "A (shared line)",
+   "hack_id": 421,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown J",
+   "form": "A (shared line)",
+   "hack_id": 421,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown J",
+   "form": "A (shared line)",
+   "hack_id": 421,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown K",
+   "form": "A (shared line)",
+   "hack_id": 422,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown K",
+   "form": "A (shared line)",
+   "hack_id": 422,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown K",
+   "form": "A (shared line)",
+   "hack_id": 422,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown K",
+   "form": "A (shared line)",
+   "hack_id": 422,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown K",
+   "form": "A (shared line)",
+   "hack_id": 422,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown K",
+   "form": "A (shared line)",
+   "hack_id": 422,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown L",
+   "form": "A (shared line)",
+   "hack_id": 423,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown L",
+   "form": "A (shared line)",
+   "hack_id": 423,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown L",
+   "form": "A (shared line)",
+   "hack_id": 423,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown L",
+   "form": "A (shared line)",
+   "hack_id": 423,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown L",
+   "form": "A (shared line)",
+   "hack_id": 423,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown L",
+   "form": "A (shared line)",
+   "hack_id": 423,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown M",
+   "form": "A (shared line)",
+   "hack_id": 424,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown M",
+   "form": "A (shared line)",
+   "hack_id": 424,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown M",
+   "form": "A (shared line)",
+   "hack_id": 424,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown M",
+   "form": "A (shared line)",
+   "hack_id": 424,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown M",
+   "form": "A (shared line)",
+   "hack_id": 424,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown M",
+   "form": "A (shared line)",
+   "hack_id": 424,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown N",
+   "form": "A (shared line)",
+   "hack_id": 425,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown N",
+   "form": "A (shared line)",
+   "hack_id": 425,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown N",
+   "form": "A (shared line)",
+   "hack_id": 425,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown N",
+   "form": "A (shared line)",
+   "hack_id": 425,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown N",
+   "form": "A (shared line)",
+   "hack_id": 425,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown N",
+   "form": "A (shared line)",
+   "hack_id": 425,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown O",
+   "form": "A (shared line)",
+   "hack_id": 426,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown O",
+   "form": "A (shared line)",
+   "hack_id": 426,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown O",
+   "form": "A (shared line)",
+   "hack_id": 426,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown O",
+   "form": "A (shared line)",
+   "hack_id": 426,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown O",
+   "form": "A (shared line)",
+   "hack_id": 426,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown O",
+   "form": "A (shared line)",
+   "hack_id": 426,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown P",
+   "form": "A (shared line)",
+   "hack_id": 427,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown P",
+   "form": "A (shared line)",
+   "hack_id": 427,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown P",
+   "form": "A (shared line)",
+   "hack_id": 427,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown P",
+   "form": "A (shared line)",
+   "hack_id": 427,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown P",
+   "form": "A (shared line)",
+   "hack_id": 427,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown P",
+   "form": "A (shared line)",
+   "hack_id": 427,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Q",
+   "form": "A (shared line)",
+   "hack_id": 428,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Q",
+   "form": "A (shared line)",
+   "hack_id": 428,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Q",
+   "form": "A (shared line)",
+   "hack_id": 428,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Q",
+   "form": "A (shared line)",
+   "hack_id": 428,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Q",
+   "form": "A (shared line)",
+   "hack_id": 428,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Q",
+   "form": "A (shared line)",
+   "hack_id": 428,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown R",
+   "form": "A (shared line)",
+   "hack_id": 429,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown R",
+   "form": "A (shared line)",
+   "hack_id": 429,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown R",
+   "form": "A (shared line)",
+   "hack_id": 429,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown R",
+   "form": "A (shared line)",
+   "hack_id": 429,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown R",
+   "form": "A (shared line)",
+   "hack_id": 429,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown R",
+   "form": "A (shared line)",
+   "hack_id": 429,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown S",
+   "form": "A (shared line)",
+   "hack_id": 430,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown S",
+   "form": "A (shared line)",
+   "hack_id": 430,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown S",
+   "form": "A (shared line)",
+   "hack_id": 430,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown S",
+   "form": "A (shared line)",
+   "hack_id": 430,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown S",
+   "form": "A (shared line)",
+   "hack_id": 430,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown S",
+   "form": "A (shared line)",
+   "hack_id": 430,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown T",
+   "form": "A (shared line)",
+   "hack_id": 431,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown T",
+   "form": "A (shared line)",
+   "hack_id": 431,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown T",
+   "form": "A (shared line)",
+   "hack_id": 431,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown T",
+   "form": "A (shared line)",
+   "hack_id": 431,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown T",
+   "form": "A (shared line)",
+   "hack_id": 431,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown T",
+   "form": "A (shared line)",
+   "hack_id": 431,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown U",
+   "form": "A (shared line)",
+   "hack_id": 432,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown U",
+   "form": "A (shared line)",
+   "hack_id": 432,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown U",
+   "form": "A (shared line)",
+   "hack_id": 432,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown U",
+   "form": "A (shared line)",
+   "hack_id": 432,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown U",
+   "form": "A (shared line)",
+   "hack_id": 432,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown U",
+   "form": "A (shared line)",
+   "hack_id": 432,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown V",
+   "form": "A (shared line)",
+   "hack_id": 433,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown V",
+   "form": "A (shared line)",
+   "hack_id": 433,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown V",
+   "form": "A (shared line)",
+   "hack_id": 433,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown V",
+   "form": "A (shared line)",
+   "hack_id": 433,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown V",
+   "form": "A (shared line)",
+   "hack_id": 433,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown V",
+   "form": "A (shared line)",
+   "hack_id": 433,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown W",
+   "form": "A (shared line)",
+   "hack_id": 434,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown W",
+   "form": "A (shared line)",
+   "hack_id": 434,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown W",
+   "form": "A (shared line)",
+   "hack_id": 434,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown W",
+   "form": "A (shared line)",
+   "hack_id": 434,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown W",
+   "form": "A (shared line)",
+   "hack_id": 434,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown W",
+   "form": "A (shared line)",
+   "hack_id": 434,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown X",
+   "form": "A (shared line)",
+   "hack_id": 435,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown X",
+   "form": "A (shared line)",
+   "hack_id": 435,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown X",
+   "form": "A (shared line)",
+   "hack_id": 435,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown X",
+   "form": "A (shared line)",
+   "hack_id": 435,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown X",
+   "form": "A (shared line)",
+   "hack_id": 435,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown X",
+   "form": "A (shared line)",
+   "hack_id": 435,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Y",
+   "form": "A (shared line)",
+   "hack_id": 436,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Y",
+   "form": "A (shared line)",
+   "hack_id": 436,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Y",
+   "form": "A (shared line)",
+   "hack_id": 436,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Y",
+   "form": "A (shared line)",
+   "hack_id": 436,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Y",
+   "form": "A (shared line)",
+   "hack_id": 436,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Y",
+   "form": "A (shared line)",
+   "hack_id": 436,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Z",
+   "form": "A (shared line)",
+   "hack_id": 437,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Z",
+   "form": "A (shared line)",
+   "hack_id": 437,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Z",
+   "form": "A (shared line)",
+   "hack_id": 437,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Z",
+   "form": "A (shared line)",
+   "hack_id": 437,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Z",
+   "form": "A (shared line)",
+   "hack_id": 437,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown Z",
+   "form": "A (shared line)",
+   "hack_id": 437,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown !",
+   "form": "A (shared line)",
+   "hack_id": 438,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown !",
+   "form": "A (shared line)",
+   "hack_id": 438,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown !",
+   "form": "A (shared line)",
+   "hack_id": 438,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown !",
+   "form": "A (shared line)",
+   "hack_id": 438,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown !",
+   "form": "A (shared line)",
+   "hack_id": 438,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown !",
+   "form": "A (shared line)",
+   "hack_id": 438,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown ?",
+   "form": "A (shared line)",
+   "hack_id": 439,
+   "field": "hp",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown ?",
+   "form": "A (shared line)",
+   "hack_id": 439,
+   "field": "attack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown ?",
+   "form": "A (shared line)",
+   "hack_id": 439,
+   "field": "defense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown ?",
+   "form": "A (shared line)",
+   "hack_id": 439,
+   "field": "speed",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown ?",
+   "form": "A (shared line)",
+   "hack_id": 439,
+   "field": "specialAttack",
+   "from": 72,
+   "to": 82,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Unown ?",
+   "form": "A (shared line)",
+   "hack_id": 439,
+   "field": "specialDefense",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Houndoom",
+   "form": "Mega",
+   "hack_id": 888,
+   "field": "speed",
+   "from": 115,
+   "to": 125,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Houndoom",
+   "form": "Mega",
+   "hack_id": 888,
+   "field": "specialDefense",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Blaziken",
+   "form": "Mega",
+   "hack_id": 891,
+   "field": "speed",
+   "from": 100,
+   "to": 105,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Aggron",
+   "form": "Mega",
+   "hack_id": 896,
+   "field": "specialDefense",
+   "from": 80,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Banette",
+   "form": "Mega",
+   "hack_id": 902,
+   "field": "hp",
+   "from": 64,
+   "to": 74,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Banette",
+   "form": "Mega",
+   "hack_id": 902,
+   "field": "defense",
+   "from": 75,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Banette",
+   "form": "Mega",
+   "hack_id": 902,
+   "field": "specialDefense",
+   "from": 83,
+   "to": 103,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Absol",
+   "form": "Mega",
+   "hack_id": 903,
+   "field": "speed",
+   "from": 115,
+   "to": 135,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Wormadam",
+   "form": "Plant",
+   "hack_id": 466,
+   "field": "hp",
+   "from": 60,
+   "to": 70,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Wormadam",
+   "form": "Plant",
+   "hack_id": 466,
+   "field": "specialAttack",
+   "from": 79,
+   "to": 99,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Wormadam",
+   "form": "Sandy",
+   "hack_id": 709,
+   "field": "hp",
+   "from": 60,
+   "to": 70,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Wormadam",
+   "form": "Sandy",
+   "hack_id": 709,
+   "field": "attack",
+   "from": 79,
+   "to": 99,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Wormadam",
+   "form": "Trash",
+   "hack_id": 710,
+   "field": "hp",
+   "from": 60,
+   "to": 70,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Wormadam",
+   "form": "Trash",
+   "hack_id": 710,
+   "field": "attack",
+   "from": 69,
+   "to": 79,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Wormadam",
+   "form": "Trash",
+   "hack_id": 710,
+   "field": "specialAttack",
+   "from": 69,
+   "to": 79,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Mothim",
+   "form": "Plant (shared line)",
+   "hack_id": 467,
+   "field": "hp",
+   "from": 70,
+   "to": 80,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Mothim",
+   "form": "Plant (shared line)",
+   "hack_id": 467,
+   "field": "attack",
+   "from": 94,
+   "to": 104,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Mothim",
+   "form": "Plant (shared line)",
+   "hack_id": 467,
+   "field": "speed",
+   "from": 66,
+   "to": 76,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Mothim",
+   "form": "Plant (shared line)",
+   "hack_id": 467,
+   "field": "specialAttack",
+   "from": 94,
+   "to": 104,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Cherrim",
+   "form": "Overcast",
+   "hack_id": 474,
+   "field": "attack",
+   "from": 60,
+   "to": 80,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Cherrim",
+   "form": "Overcast",
+   "hack_id": 474,
+   "field": "defense",
+   "from": 70,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Cherrim",
+   "form": "Overcast",
+   "hack_id": 474,
+   "field": "specialDefense",
+   "from": 78,
+   "to": 93,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Cherrim",
+   "form": "Sunshine",
+   "hack_id": 751,
+   "field": "attack",
+   "from": 60,
+   "to": 80,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Cherrim",
+   "form": "Sunshine",
+   "hack_id": 751,
+   "field": "speed",
+   "from": 85,
+   "to": 115,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Garchomp",
+   "form": "Mega",
+   "hack_id": 913,
+   "field": "defense",
+   "from": 115,
+   "to": 125,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Garchomp",
+   "form": "Mega",
+   "hack_id": 913,
+   "field": "specialDefense",
+   "from": 95,
+   "to": 105,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Abomasnow",
+   "form": "Mega",
+   "hack_id": 915,
+   "field": "hp",
+   "from": 90,
+   "to": 110,
+   "why": "form: canon + Legacy delta (apply)"
+  },
+  {
+   "species": "Abomasnow",
+   "form": "Mega",
+   "hack_id": 915,
+   "field": "attack",
+   "from": 132,
+   "to": 142,
+   "why": "form: canon + Legacy delta (apply)"
+  },
+  {
+   "species": "Abomasnow",
+   "form": "Mega",
+   "hack_id": 915,
+   "field": "defense",
+   "from": 105,
+   "to": 95,
+   "why": "form: canon + Legacy delta (apply)"
+  },
+  {
+   "species": "Abomasnow",
+   "form": "Mega",
+   "hack_id": 915,
+   "field": "specialAttack",
+   "from": 132,
+   "to": 142,
+   "why": "form: canon + Legacy delta (apply)"
+  },
+  {
+   "species": "Abomasnow",
+   "form": "Mega",
+   "hack_id": 915,
+   "field": "specialDefense",
+   "from": 105,
+   "to": 95,
+   "why": "form: canon + Legacy delta (apply)"
+  },
+  {
+   "species": "Basculin",
+   "form": "Red-Striped",
+   "hack_id": 603,
+   "field": "attack",
+   "from": 92,
+   "to": 102,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Basculin",
+   "form": "Blue-Striped",
+   "hack_id": 736,
+   "field": "specialAttack",
+   "from": 80,
+   "to": 102,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Sawsbuck",
+   "form": "Spring (shared line)",
+   "hack_id": 639,
+   "field": "attack",
+   "from": 100,
+   "to": 105,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Sawsbuck",
+   "form": "Spring (shared line)",
+   "hack_id": 639,
+   "field": "speed",
+   "from": 95,
+   "to": 105,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Sawsbuck",
+   "form": "Spring (shared line)",
+   "hack_id": 741,
+   "field": "attack",
+   "from": 100,
+   "to": 105,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Sawsbuck",
+   "form": "Spring (shared line)",
+   "hack_id": 741,
+   "field": "speed",
+   "from": 95,
+   "to": 105,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Sawsbuck",
+   "form": "Spring (shared line)",
+   "hack_id": 742,
+   "field": "attack",
+   "from": 100,
+   "to": 105,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Sawsbuck",
+   "form": "Spring (shared line)",
+   "hack_id": 742,
+   "field": "speed",
+   "from": 95,
+   "to": 105,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Sawsbuck",
+   "form": "Spring (shared line)",
+   "hack_id": 743,
+   "field": "attack",
+   "from": 100,
+   "to": 105,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Sawsbuck",
+   "form": "Spring (shared line)",
+   "hack_id": 743,
+   "field": "speed",
+   "from": 95,
+   "to": 105,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 774,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 774,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 774,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 868,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 868,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 868,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 921,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 921,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 921,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 922,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 922,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 922,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 923,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 923,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 923,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 924,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 924,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 924,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 925,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 925,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 925,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 926,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 926,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 926,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 927,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 927,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 927,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 928,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 928,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 928,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 929,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 929,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 929,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 930,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 930,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 930,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 931,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 931,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 931,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 932,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 932,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 932,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 933,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 933,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 933,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 934,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 934,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 934,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 935,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 935,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 935,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 936,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 936,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 936,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 937,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 937,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 937,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 938,
+   "field": "attack",
+   "from": 52,
+   "to": 62,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 938,
+   "field": "speed",
+   "from": 89,
+   "to": 94,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Vivillon",
+   "form": "Icy Snow (shared line)",
+   "hack_id": 938,
+   "field": "specialAttack",
+   "from": 90,
+   "to": 100,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 784,
+   "field": "hp",
+   "from": 75,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 784,
+   "field": "attack",
+   "from": 80,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 859,
+   "field": "hp",
+   "from": 75,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 859,
+   "field": "attack",
+   "from": 80,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 860,
+   "field": "hp",
+   "from": 75,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 860,
+   "field": "attack",
+   "from": 80,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 861,
+   "field": "hp",
+   "from": 75,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 861,
+   "field": "attack",
+   "from": 80,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 862,
+   "field": "hp",
+   "from": 75,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 862,
+   "field": "attack",
+   "from": 80,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 863,
+   "field": "hp",
+   "from": 75,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 863,
+   "field": "attack",
+   "from": 80,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 864,
+   "field": "hp",
+   "from": 75,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 864,
+   "field": "attack",
+   "from": 80,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 865,
+   "field": "hp",
+   "from": 75,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 865,
+   "field": "attack",
+   "from": 80,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 866,
+   "field": "hp",
+   "from": 75,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 866,
+   "field": "attack",
+   "from": 80,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 867,
+   "field": "hp",
+   "from": 75,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Furfrou",
+   "form": "Natural (shared line)",
+   "hack_id": 867,
+   "field": "attack",
+   "from": 80,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Meowstic",
+   "form": "Male",
+   "hack_id": 786,
+   "field": "defense",
+   "from": 76,
+   "to": 96,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Meowstic",
+   "form": "Male",
+   "hack_id": 786,
+   "field": "specialDefense",
+   "from": 81,
+   "to": 101,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Meowstic",
+   "form": "Female",
+   "hack_id": 832,
+   "field": "attack",
+   "from": 48,
+   "to": 58,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Meowstic",
+   "form": "Female",
+   "hack_id": 832,
+   "field": "speed",
+   "from": 104,
+   "to": 114,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Meowstic",
+   "form": "Female",
+   "hack_id": 832,
+   "field": "specialAttack",
+   "from": 83,
+   "to": 103,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Pumpkaboo",
+   "form": "Small",
+   "hack_id": 818,
+   "field": "speed",
+   "from": 56,
+   "to": 61,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Pumpkaboo",
+   "form": "Small",
+   "hack_id": 818,
+   "field": "specialAttack",
+   "from": 44,
+   "to": 66,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Pumpkaboo",
+   "form": "Super",
+   "hack_id": 853,
+   "field": "defense",
+   "from": 70,
+   "to": 75,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Pumpkaboo",
+   "form": "Large",
+   "hack_id": 854,
+   "field": "specialAttack",
+   "from": 44,
+   "to": 66,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Gourgeist",
+   "form": "Small",
+   "hack_id": 819,
+   "field": "speed",
+   "from": 99,
+   "to": 104,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Gourgeist",
+   "form": "Small",
+   "hack_id": 819,
+   "field": "specialAttack",
+   "from": 58,
+   "to": 95,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Gourgeist",
+   "form": "Small",
+   "hack_id": 819,
+   "field": "specialDefense",
+   "from": 75,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Gourgeist",
+   "form": "Super",
+   "hack_id": 856,
+   "field": "hp",
+   "from": 85,
+   "to": 95,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Gourgeist",
+   "form": "Super",
+   "hack_id": 856,
+   "field": "defense",
+   "from": 122,
+   "to": 127,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Gourgeist",
+   "form": "Super",
+   "hack_id": 856,
+   "field": "specialDefense",
+   "from": 75,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Gourgeist",
+   "form": "Large",
+   "hack_id": 857,
+   "field": "hp",
+   "from": 75,
+   "to": 80,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Gourgeist",
+   "form": "Large",
+   "hack_id": 857,
+   "field": "specialAttack",
+   "from": 58,
+   "to": 95,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Gourgeist",
+   "form": "Large",
+   "hack_id": 857,
+   "field": "specialDefense",
+   "from": 75,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  },
+  {
+   "species": "Gourgeist",
+   "form": "Average",
+   "hack_id": 858,
+   "field": "specialDefense",
+   "from": 75,
+   "to": 85,
+   "why": "form: canon + Legacy delta (auto)"
+  }
+ ],
+ "expect": {
+  "stats": 312
+ }
+}
