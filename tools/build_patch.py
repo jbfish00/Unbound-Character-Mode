@@ -1582,6 +1582,17 @@ def main():
             return
         _fm = cfru_legacy.apply_forms_root(rom, "unbound", ROOT)
         print("legacy forms: %(form_stats)d form-tier stats on %(form_slots)d slots" % _fm)
+        # Legacy MOVE EFFECTS tier (2026-11-30, user ruling: the recommended verdicts): cfru_legacy.apply_effects(), rows
+        # tools/character_mode/legacy_effects.json. CM_NO_LEGACY_EFFECTS=1 builds the control (build/unbound-cm_noeffects.gba
+        # = the previous release b7d3f991; .sha1 and BPS left alone). Older controls return before this point.
+        if os.environ.get("CM_NO_LEGACY_EFFECTS") == "1":
+            out = os.path.join(BUILD, "unbound-cm_noeffects.gba")
+            with open(out, "wb") as f:
+                f.write(rom)
+            print(f"wrote {out} sha1 {sha1(rom)} (CM_NO_LEGACY_EFFECTS control)")
+            return
+        _ef = cfru_legacy.apply_effects_root(rom, "unbound", ROOT)
+        print("legacy effects: %(effect_rows)d values on %(effect_moves)d moves" % _ef)
 
     # 8. outputs
     out = os.path.join(BUILD, "unbound-cm.gba")

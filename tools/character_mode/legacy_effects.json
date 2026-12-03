@@ -1,0 +1,130 @@
+{
+ "hack": "unbound",
+ "engine": "g3",
+ "rows": [
+  {
+   "hack_move_id": 11,
+   "move": "Vise Grip",
+   "field": "effect",
+   "from": 0,
+   "to": 68,
+   "why": "Legacy (ruling 4, recommended): attack_down_hit"
+  },
+  {
+   "hack_move_id": 11,
+   "move": "Vise Grip",
+   "field": "chance",
+   "from": 0,
+   "to": 20,
+   "why": "Legacy"
+  },
+  {
+   "hack_move_id": 21,
+   "move": "Slam",
+   "field": "effect",
+   "from": 0,
+   "to": 31,
+   "why": "Legacy (ruling 4, recommended): flinch_hit"
+  },
+  {
+   "hack_move_id": 21,
+   "move": "Slam",
+   "field": "chance",
+   "from": 0,
+   "to": 10,
+   "why": "Legacy"
+  },
+  {
+   "hack_move_id": 304,
+   "move": "Hyper Voice",
+   "field": "effect",
+   "from": 0,
+   "to": 76,
+   "why": "Legacy (ruling 4, recommended): confuse_hit"
+  },
+  {
+   "hack_move_id": 304,
+   "move": "Hyper Voice",
+   "field": "chance",
+   "from": 0,
+   "to": 30,
+   "why": "Legacy"
+  },
+  {
+   "hack_move_id": 389,
+   "move": "Power Gem",
+   "field": "effect",
+   "from": 0,
+   "to": 72,
+   "why": "Legacy (ruling 4, recommended): special_defense_down_hit"
+  },
+  {
+   "hack_move_id": 389,
+   "move": "Power Gem",
+   "field": "chance",
+   "from": 0,
+   "to": 20,
+   "why": "Legacy"
+  },
+  {
+   "hack_move_id": 130,
+   "move": "Skull Bash",
+   "field": "effect",
+   "from": 145,
+   "to": 138,
+   "why": "Legacy (ruling 4, recommended): defense_up_hit"
+  },
+  {
+   "hack_move_id": 130,
+   "move": "Skull Bash",
+   "field": "chance",
+   "from": 0,
+   "to": 100,
+   "why": "Legacy"
+  },
+  {
+   "hack_move_id": 143,
+   "move": "Sky Attack",
+   "field": "effect",
+   "from": 75,
+   "to": 31,
+   "why": "Legacy (ruling 4, recommended): flinch_hit"
+  },
+  {
+   "hack_move_id": 13,
+   "move": "Razor Wind",
+   "field": "effect",
+   "from": 39,
+   "to": 42,
+   "why": "Legacy (ruling 4, recommended): trap"
+  },
+  {
+   "hack_move_id": 13,
+   "move": "Razor Wind",
+   "field": "chance",
+   "from": 0,
+   "to": 100,
+   "why": "Legacy"
+  }
+ ],
+ "keep": [
+  {
+   "move": "Crunch",
+   "why": "already: physical, defense_down_hit"
+  },
+  {
+   "move": "Dizzy Punch",
+   "why": "kept (recommendation: Legacy's 10% confusion is weaker than the current move)"
+  },
+  {
+   "move": "Rock Slide",
+   "why": "kept (recommendation: Legacy's 10% flinch is weaker than the current 30%)"
+  },
+  {
+   "move": "Egg Bomb",
+   "why": "kept (recommendation)"
+  }
+ ],
+ "text": [],
+ "source": "move_effects_d9.py (user ruling 2026-11-30)"
+}
