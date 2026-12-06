@@ -1594,6 +1594,17 @@ def main():
         _ef = cfru_legacy.apply_effects_root(rom, "unbound", ROOT)
         print("legacy effects: %(effect_rows)d values on %(effect_moves)d moves" % _ef)
 
+    # Solo Mode (2026-12-05), the newest tier: CM_NO_SOLO=1 builds the control (build/unbound-cm_nosolo.gba = the previous
+    # release; .sha1 and BPS left alone). The older controls returned above.
+    if os.environ.get("CM_NO_SOLO") == "1":
+        out = os.path.join(BUILD, "unbound-cm_nosolo.gba")
+        with open(out, "wb") as f:
+            f.write(rom)
+        print(f"wrote {out} sha1 {sha1(rom)} (CM_NO_SOLO control)")
+        return
+    if SOLO_ON:
+        solo_mode(rom, syms, addr(off_optin))
+
     # 8. outputs
     out = os.path.join(BUILD, "unbound-cm.gba")
     with open(out, "wb") as f:
@@ -1619,6 +1630,169 @@ def main():
         run([flips, "--create", "--bps-delta", ROM, out, bps])
         assert os.path.exists(bps), "flips reported success but wrote no patch"
         print(f"  patch: {bps}")
+
+
+# Solo Mode (2026-12-05; rulings ../game_plans/SOLO_MODE_PLAN.md section 0), ported from Radical Red's (2026-11-30).
+# src/solo_mode.c at SOLO_ADDR, its tables / texts / script from SOLO_DATA_ADDR, all in the injection block's unused tail
+# below the crit stub (0x08B462D0..0x08B4FC00 is 0xFF in base and build; asserted blank before the write). In BL reach of
+# the catch-odds site (0x089C8D58). Applied LAST, as the newest tier: CM_NO_SOLO=1 writes build/unbound-cm_nosolo.gba
+# = the previous release byte for byte, and every older control (which returns earlier) leaves Solo out too.
+SOLO_ADDR, SOLO_DATA_ADDR, SOLO_END = 0x08B47000, 0x08B48000, 0x08B4FC00
+SOLO_VARS = (0x51E2, 0x51E5, 0x51E9)    # species, battle-copy pointer hi / lo. No setvar / addvar / subvar / copyvar /
+                                        # compare operand and no u32 literal in the base ROM (2026-12-05 scan: the one byte
+                                        # match each is inside graphics). NOT 0x51F8 / 0x51F9: the live harness's script-queue
+                                        # slot (CharacterMode_QueueScriptCb1 reads 0x0203B764); 0x51FA breadcrumb,
+                                        # 0x51FC character id, 0x51FD EXP rate.
+SOLO_RESET_BL_SITE = 0x0800FD9E         # CB2_InitBattle (vanilla, as RR): bl MoveSaveBlocks_ResetHeap 0x0804C0A4
+SOLO_TRAMPOLINE = 0x08002C0C            # CheckHeap+32 (+0 PSS guard, +8 link trade, +16 Mart, +24 starter kit)
+SOLO_TRAMPOLINE_DEAD = bytes.fromhex("03e00000380a0003")
+# CFRU's end-of-battle tails: `ldr r1,=gBattleMainFunc; ldr r0,=FreeResetData_ReturnToOvOrDoEvolutions; str r0,[r1];
+# ldr r1,=..; ldr r0,=0x080159E5; bx r0`. RR has one (0x09002748). Unbound has three copies; a wild battle ends through
+# 0x08966CCA (after `bl 0x089DD704`, seen live 2026-12-05); 0x0882F696 (cfru_retarget's match) and 0x088B6014 are the same
+# tail elsewhere. All three pool words -> CM_SoloFinishBattle, so the merge runs whichever ends the battle.
+SOLO_FINISH_POOLS = (0x08966CD4, 0x0882F6A4, 0x088B6030)
+SOLO_SPECIAL = 0x3D                     # gSpecials[0x3D] = HasEnoughMonsForDoubleBattle 0x080A01F5 (table 0x0815FD60)
+SOLO_DOUBLE_SCRIPTS = (0x081A4F00, 0x081A4F83)   # FireRed double-trainer scripts: `special 0x3D` (same as RR)
+SOLO_TWO_SCRIPTS = (0x089A5405, 0x089A544E)      # CFRU two-opponent scripts (RR 0x09059D9D / 0x09059DE6, same bytes)
+SOLO_OPTIN_NO = bytes.fromhex("2af818" "16fc510000")   # the opt-in's No branch: clearflag 0x18F8; setvar 0x51FC, 0
+SOLO_ON = os.environ.get("CM_NO_SOLO") != "1" and not any(os.environ.get(v) == "1" for v in (
+    "CM_NO_BEHAVIOUR", "CM_NO_LEGACY", "CM_NO_COMPAT", "CM_NO_LEGACY_FORMS", "CM_NO_LEGACY_EFFECTS", "CM_NO_MOVEBEST",
+    "CM_NO_CRITPLUS2"))
+SOLO_OLD_EVO = os.environ.get("CM_SOLO_OLD_EVO") == "1"   # negative control: no gLeveledUpInBattle remap
+
+
+def solo_mode(rom, syms, optin_addr):
+    """Solo Mode: src/solo_mode.c + tables + the opt-in prompt + the hooks. Every write asserts what it replaces."""
+    sys.path.insert(0, os.path.join(ROOT, "..", "cfru-kit", "tools"))
+    sys.path.insert(0, os.path.join(HERE, "character_mode"))
+    import cfru_solo
+    import solo_dex
+    from emit_characters import CHARMAP_PATH, load_charmap
+    cm = load_charmap(CHARMAP_PATH)
+    cm["'"] = 0xB4
+    enc = lambda t: optin_script.encode_msg(t, cm)
+    with open(ROM, "rb") as f:
+        _base = f.read()
+    dx, nsp = solo_dex.donor(_base)
+    assert nsp == 1294, nsp
+    st = cfru_solo.tables(dx, nsp, enc)
+    # labels only for the entries of a number with several forms; the others print gSpeciesNames (ROM space)
+    labidx, labels, k = [], b"", 0
+    for no in sorted(st["by_no"]):
+        lst = st["by_no"][no]
+        for r in lst:
+            if len(lst) > 1:
+                b = enc(r["label"][:cfru_solo.LABEL_STRIDE - 1])
+                labels += b + b"\xff" * (cfru_solo.LABEL_STRIDE - len(b))
+                labidx.append(k)
+                k += 1
+            else:
+                labidx.append(0xFFFF)
+    assert len(labidx) == st["entries"]
+    d, a = bytearray(), {}
+
+    def put(name, b, align=4):
+        while len(d) % align:
+            d.append(0xFF)
+        a[name] = SOLO_DATA_ADDR + len(d)
+        d.extend(b)
+    for k_, b_ in (("family", st["family"]), ("nums", st["nums"]), ("first", st["first"]), ("species", st["species"]),
+                   ("labidx", b"".join(x.to_bytes(2, "little") for x in labidx)), ("labels", labels)):
+        put(k_, b_, 2)
+    put("t_no", enc("No. "))
+    put("t_head", enc("SOLO MODE: pick a Pokemon by No."))
+    put("t_forms", enc("A: choose a form"))
+    put("t_help", enc("Up/Down 1  Lt/Rt 10\nL/R 100  B cancel"))
+    put("t_prompt", enc("Play Solo Mode instead? Pick one\nPokemon by its No.; only its family\nbattles."))
+    put("t_on", enc("Solo Mode is on! Only this Pokemon's\nfamily can battle."))
+    put("t_refused", enc("Solo Mode can only be chosen before\nyou have any Pokemon."))
+    defs = dict(VAR_SOLO=SOLO_VARS[0], VAR_SOLO_HI=SOLO_VARS[1], VAR_SOLO_LO=SOLO_VARS[2],
+                CM_GIVE_ADDR=syms["CharacterMode_GiveMonToPlayer"] | 1, CM_ODDS_ADDR=syms["CharacterMode_CatchOdds"] | 1,
+                SOLO_FAMILY_ADDR=a["family"], SOLO_NUMS_ADDR=a["nums"], SOLO_FIRST_ADDR=a["first"],
+                SOLO_SPECIES_ADDR=a["species"], SOLO_LABELS_ADDR=a["labels"], SOLO_LABIDX_ADDR=a["labidx"],
+                SOLO_COUNT=st["count"], TEXT_SOLO_NO_ADDR=a["t_no"], TEXT_SOLO_HEAD_ADDR=a["t_head"],
+                TEXT_SOLO_FORMS_ADDR=a["t_forms"], TEXT_SOLO_HELP_ADDR=a["t_help"], TEXT_X_CHAR=cm["X"],
+                SOLO_DOUBLE_A=SOLO_DOUBLE_SCRIPTS[0] + 3, SOLO_DOUBLE_B=SOLO_DOUBLE_SCRIPTS[1] + 3,
+                SOLO_TWO_A=SOLO_TWO_SCRIPTS[0] + 3, SOLO_TWO_B=SOLO_TWO_SCRIPTS[1] + 3)
+    obj, elf, binf = (os.path.join(BUILD, "solo_mode" + e) for e in (".o", ".elf", ".bin"))
+    run(["arm-none-eabi-gcc", "-c", "-mthumb", "-mcpu=arm7tdmi", "-mtune=arm7tdmi", "-O2", "-ffreestanding",
+         "-fno-builtin", "-Wall", "-Wextra", "-Wno-unused-parameter", *["-D%s=%#x" % kv for kv in defs.items()],
+         *(["-DCM_SOLO_OLD_EVO"] if SOLO_OLD_EVO else []), "-o", obj, os.path.join(ROOT, "src", "solo_mode.c")])
+    run(["arm-none-eabi-ld", "-Ttext", "%#x" % SOLO_ADDR, "--entry", "CM_SoloResetHeap", "-o", elf, obj])
+    sec = subprocess.run(["arm-none-eabi-objdump", "-h", elf], check=True, capture_output=True, text=True).stdout
+    for _s in (".rodata", ".data", ".bss"):
+        assert not re.search(r"^\s*\d+\s+%s\S*\s+0*[1-9a-f]" % re.escape(_s), sec, re.M), "solo_mode.elf has a non-empty " + _s
+    run(["arm-none-eabi-objcopy", "-O", "binary", "--only-section=.text", elf, binf])
+    code = open(binf, "rb").read()
+    assert SOLO_ADDR + len(code) <= SOLO_DATA_ADDR, "solo code %d B runs into its data" % len(code)
+    sym = {m.group(2): int(m.group(1), 16) | 1 for m in re.finditer(
+        r"^([0-9a-f]+) T (CM_\w+)$", subprocess.run(["arm-none-eabi-nm", elf], check=True, capture_output=True,
+                                                      text=True).stdout, re.M)}
+    # the prompt, called from the opt-in's No / cancel branch (whose two commands it replays first):
+    #   clearflag CM; setvar id 0; VAR_SOLO != 0 -> return (a re-entered intro keeps the choice);
+    #   "Play Solo Mode instead?" yes/no; No -> return; closemessage; callnative CM_SoloPickerOpen; waitstate;
+    #   1 -> givemon VAR_SOLO, 5 + "Solo Mode is on!"; 2 -> the refusal; return
+    sc = bytearray(SOLO_OPTIN_NO)
+    j = []
+    sc += bytes([0x21]) + struct.pack("<HH", SOLO_VARS[0], 0) + bytes([0x06, 0x05]); j.append(("ret", len(sc))); sc += bytes(4)
+    sc += bytes([0x0F, 0x00]) + struct.pack("<I", a["t_prompt"]) + bytes([0x09, 0x05])
+    sc += bytes([0x21]) + struct.pack("<HH", 0x800D, 1) + bytes([0x06, 0x05]); j.append(("ret", len(sc))); sc += bytes(4)
+    sc += bytes([0x68, 0x23]) + struct.pack("<I", sym["CM_SoloPickerOpen"]) + bytes([0x27])
+    sc += bytes([0x21]) + struct.pack("<HH", 0x800D, 1) + bytes([0x06, 0x01]); j.append(("picked", len(sc))); sc += bytes(4)
+    sc += bytes([0x21]) + struct.pack("<HH", 0x800D, 2) + bytes([0x06, 0x01]); j.append(("refused", len(sc))); sc += bytes(4)
+    lab = {"ret": len(sc)}
+    sc += bytes([0x03])
+    lab["picked"] = len(sc)
+    sc += bytes([0x79]) + struct.pack("<HBH", SOLO_VARS[0], 5, 0) + bytes(9)      # givemon VAR_SOLO, Lv5, no item (15 B,
+    # as RR's op_givepokemon and the live tests: unused1, customGivePokemon = 0 (no 0x8000.. overrides), ball)
+    sc += bytes([0x0F, 0x00]) + struct.pack("<I", a["t_on"]) + bytes([0x09, 0x04, 0x03])
+    lab["refused"] = len(sc)
+    sc += bytes([0x0F, 0x00]) + struct.pack("<I", a["t_refused"]) + bytes([0x09, 0x04, 0x03])
+    while len(d) % 4:
+        d.append(0xFF)
+    a["prompt"] = SOLO_DATA_ADDR + len(d)
+    for name, at in j:
+        struct.pack_into("<I", sc, at, a["prompt"] + lab[name])
+    d += sc
+    assert SOLO_DATA_ADDR + len(d) <= SOLO_END, "solo data %d B past %#x" % (len(d), SOLO_END)
+    so, eo = SOLO_ADDR - ROM_BASE, SOLO_END - ROM_BASE
+    assert set(rom[so:eo]) == {0xFF} and set(_base[so:eo]) == {0xFF}, "Solo region not blank"
+    rom[so:so + len(code)] = code
+    rom[SOLO_DATA_ADDR - ROM_BASE:SOLO_DATA_ADDR - ROM_BASE + len(d)] = d
+
+    def bl_patch(site, old, new):
+        o = site - ROM_BASE
+        assert bytes(rom[o:o + 4]) == thumb_bl(site, old), "Solo BL %#x: %s" % (site, rom[o:o + 4].hex())
+        rom[o:o + 4] = thumb_bl(site, new)
+    t = SOLO_TRAMPOLINE - ROM_BASE
+    assert bytes(rom[t:t + 8]) == SOLO_TRAMPOLINE_DEAD, "CheckHeap+32 is not the dead tail"
+    rom[t:t + 8] = struct.pack("<HHI", 0x4B00, 0x4718, sym["CM_SoloResetHeap"])
+    bl_patch(SOLO_RESET_BL_SITE, 0x0804C0A4, SOLO_TRAMPOLINE)
+    for fp in SOLO_FINISH_POOLS:
+        fo = fp - ROM_BASE
+        assert struct.unpack_from("<I", rom, fo)[0] == 0x08015A31, "CFRU end-of-battle pool word %#x moved" % fp
+        struct.pack_into("<I", rom, fo, sym["CM_SoloFinishBattle"])
+    go = GMTP_FILE_OFF + 4
+    assert struct.unpack_from("<I", rom, go)[0] == syms["CharacterMode_GiveMonToPlayer"] | 1, "gift trampoline word"
+    struct.pack_into("<I", rom, go, sym["CM_SoloGiveGate"])
+    bl_patch(ROM_BASE + CATCH_ODDS_FILE_OFF, syms["CharacterMode_CatchOddsStub"] & ~1, sym["CM_SoloCatchOddsStub"] & ~1)
+    sp = 0x0815FD60 + 4 * SOLO_SPECIAL - ROM_BASE
+    assert struct.unpack_from("<I", rom, sp)[0] == 0x080A01F5, "gSpecials[0x3D] moved"
+    struct.pack_into("<I", rom, sp, sym["CM_SoloHasEnoughMons"])
+    for s_ in SOLO_DOUBLE_SCRIPTS + SOLO_TWO_SCRIPTS:
+        assert bytes(rom[s_ - ROM_BASE:s_ - ROM_BASE + 3]) == b"\x25\x3D\x00", "special 0x3D site %#x moved" % s_
+    no = optin_addr + optin_script.label_offsets()["NO"] - ROM_BASE
+    assert bytes(rom[no:no + 8]) == SOLO_OPTIN_NO, "opt-in No branch: %s" % rom[no:no + 8].hex()
+    rom[no:no + 8] = bytes([0x04]) + struct.pack("<I", a["prompt"]) + bytes(3)        # call prompt; nop x3
+    cfru_solo.write_doc(os.path.join(ROOT, "docs", "SOLO_DEX.md"), "Pokemon Unbound", st)
+    rep = dict(syms={k_: hex(v) for k_, v in sym.items()}, data={k_: hex(v) for k_, v in a.items()},
+               defs={k_: hex(v) for k_, v in defs.items()}, numbers=st["count"], entries=st["entries"],
+               labelled=k, code_bytes=len(code), data_bytes=len(d), optin_no=hex(no + ROM_BASE),
+               prompt_offsets={k_: v for k_, v in lab.items()})
+    with open(os.path.join(BUILD, "solo_report.json"), "w") as f:
+        json.dump(rep, f, indent=1)
+    print("solo mode: %d numbers / %d entries (%d labelled), code %d B @ %#x, data %d B @ %#x; opt-in No @ %#x -> %#x"
+          % (st["count"], st["entries"], k, len(code), SOLO_ADDR, len(d), SOLO_DATA_ADDR, no + ROM_BASE, a["prompt"]))
 
 
 def verify_disasm(raw, vma, expect_mnemonics):

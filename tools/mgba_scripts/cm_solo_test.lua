@@ -1,0 +1,224 @@
+-- Live layer: Solo Mode (2026-12-05; src/solo_mode.c, ported from Radical Red's cm_solo_test.lua).
+-- From the free-roam checkpoint (mk_checkpoint_field.lua: CM answered No, Solo answered No, empty or starter party)
+-- the party is cleared, then a scene script written to EWRAM scratch is queued through the build's own debug hook
+-- CharacterMode_QueueScriptCb1 (as cm_sure_catch_test.lua). CFRU party data is unencrypted: species +0x20, EXP +0x24,
+-- level +0x54.
+-- MODE pick     `call <Solo prompt>` (the opt-in's No branch target): A through "Play Solo Mode instead?" (Yes), then
+--               KEYS in the picker; party must be the chosen species (EXPECT_SPECIES) at Lv5 and VAR_SOLO set.
+--               PREFILL=1: a Pidgey in the party first -> the picker refuses (VAR_RESULT 2), nothing given.
+-- MODE battle   givemon Pidgey Lv10, Ivysaur Lv10; [setvar VAR_SOLO Bulbasaur]; wild Zigzagoon Lv2; the battle's party
+--               is read mid-battle, then the lead attacks until the battle ends.
+-- MODE catch    givemon Pikachu Lv50; [setvar VAR_SOLO Pikachu]; 10 Poke Balls; wild Mewtwo Lv50 (catch rate 3); one
+--               ball through the bag.
+-- MODE gift     givemon Bulbasaur Lv5; [setvar VAR_SOLO Bulbasaur]; givemon Pidgey Lv5: boxed with Solo on.
+-- SOLO_ON=0 runs the same scene with VAR_SOLO left 0 (the control).
+-- Env: QUEUE_CB1, PROMPT (Solo prompt script address), PICKER_OPEN (CM_SoloPickerOpen|1), VAR_SOLO_ADDR (EWRAM of the
+--      var), MODE, SOLO_ON, KEYS, EXPECT_SPECIES, PREFILL, CM_EXPECT_CHECKS, SHOTS.
+local H = dofile("tools/mgba_scripts/harness.lua")
+local K = H.KEY
+local MODE = os.getenv("MODE")
+local ON = os.getenv("SOLO_ON") == "1"
+local SHOTS = os.getenv("SHOTS")
+local QUEUE = tonumber(os.getenv("QUEUE_CB1"))
+local VSOLO = tonumber(os.getenv("VAR_SOLO_ADDR"))
+local VAR_SOLO = tonumber(os.getenv("VAR_SOLO"))
+local P, MON = H.gPlayerParty, 100
+local IN_BATTLE, RESULT, BTF = 0x03003529, 0x020370D0, 0x02022B4C
+local SCRATCH, SLOT, CB1 = 0x0203FD00, 0x0203B764, 0x030030F0
+local keys, seq = {}, {}
+for k in string.gmatch(os.getenv("KEYS") or "", "[^,]+") do seq[#seq + 1] = K[k] end
+local bf, mid, ended, exp0 = nil, nil, nil, {}
+local cb2, bagAt, pickAt = nil, nil, nil
+
+local function u16(v) return string.char(v & 0xFF, (v >> 8) & 0xFF) end
+local function u32(v) return u16(v & 0xFFFF) .. u16((v >> 16) & 0xFFFF) end
+local function give(sp, lv) return string.char(0x79) .. u16(sp) .. string.char(lv) .. u16(0) .. string.rep("\0", 9) end
+local function setvar(v, x) return string.char(0x16) .. u16(v) .. u16(x) end
+local function wild(sp, lv) return string.char(0xB6) .. u16(sp) .. string.char(lv) .. u16(0) .. string.char(0xB7, 0x27) end
+local on = ON and setvar(VAR_SOLO, 0) or ""
+local s
+if MODE == "pick" then
+    s = string.char(0x04) .. u32(tonumber(os.getenv("PROMPT"))) .. string.char(0x02)
+elseif MODE == "battle" then
+    on = ON and setvar(VAR_SOLO, 1) or ""
+    s = give(16, 10) .. give(2, 10) .. on .. wild(0x120, 2) .. string.char(0x02)
+elseif MODE == "catch" then
+    on = ON and setvar(VAR_SOLO, 25) or ""
+    s = give(25, 50) .. on .. string.char(0x44) .. u16(4) .. u16(10) .. wild(150, 50) .. string.char(0x02)
+elseif MODE == "gift" then
+    on = ON and setvar(VAR_SOLO, 1) or ""
+    s = give(1, 5) .. on .. give(16, 5) .. string.char(0x02)
+end
+
+if os.getenv("DUMP_SCRIPT") then
+    local t = {}
+    for i = 1, #s do t[#t + 1] = string.format("%02x", s:byte(i)) end
+    console:log("SCENE_HEX " .. table.concat(t))
+    os.exit(0)
+end
+
+local function press(k, at, len) keys[#keys + 1] = {k, at, at + (len or 12)} end
+local function shot(n) if SHOTS then emu:screenshot(string.format("%s/%s_%s_%05d.png", SHOTS, MODE, n, H.frame())) end end
+local function sp(i) return emu:read16(P + i * MON + 0x20) end
+local function exp(i) return emu:read32(P + i * MON + 0x24) end
+local function lvl(i) return emu:read8(P + i * MON + 0x54) end
+local function party()
+    local t = {}
+    for i = 0, 5 do if sp(i) ~= 0 then t[#t + 1] = sp(i) end end
+    return t
+end
+
+if os.getenv("PICKER_OPEN") then
+    emu:setBreakpoint(function()
+        if not pickAt then pickAt = H.frame(); H.log("picker opened at frame " .. pickAt) end
+    end, tonumber(os.getenv("PICKER_OPEN")) & ~1)
+end
+emu:setBreakpoint(function()           -- the vanilla CB2_InitBattle entry: before CM_SoloResetHeap's family copy
+    if bf then return end
+    bf = H.frame()
+    exp0 = {exp(0), exp(1)}
+    H.log(string.format("battle start frame %d, party %d, exp before %d / %d", bf, emu:read8(H.gPlayerPartyCount), exp0[1], exp0[2]))
+end, 0x0800FD9C)
+
+if os.getenv("PROBE") then            -- debugging aid: log when the end-of-battle tail / the merge run, and the party
+    for _, a in ipairs({0x0882F696, 0x08966CCA, 0x088B6014, tonumber(os.getenv("PROBE"))}) do
+        emu:setBreakpoint(function() H.log(string.format("probe %08x hit at frame %d, party count %d sp0 %d",
+            a, H.frame(), emu:read8(H.gPlayerPartyCount), emu:read16(P + 0x20))) end, a & ~1)
+    end
+end
+
+local function finish()
+    if os.getenv("DUMP") then
+        local t = {}
+        for i = 0, 47 do t[#t + 1] = string.format("%02x", emu:read8(P + i)) end
+        H.log("party bytes " .. table.concat(t) .. string.format("  cb2 %08x", emu:read32(0x030030F4)))
+    end
+    local p = party()
+    H.log("party " .. table.concat(p, ",") .. string.format("  VAR_SOLO %d  VAR_RESULT %d", emu:read16(VSOLO), emu:read16(RESULT)))
+    if MODE == "pick" then
+        if os.getenv("PREFILL") == "1" then
+            H.assertEq("refused (VAR_RESULT 2)", emu:read16(RESULT), 2)
+            H.assertEq("party unchanged (the prefilled Pidgey only)", #p == 1 and p[1] == 16 and 1 or 0, 1)
+            H.assertEq("VAR_SOLO still 0", emu:read16(VSOLO), 0)
+        else
+            local want = tonumber(os.getenv("EXPECT_SPECIES"))
+            H.assertEq("party = the chosen Pokemon", #p == 1 and p[1] == want and 1 or 0, 1)
+            H.assertEq("level 5", lvl(0), 5)
+            H.assertEq("VAR_SOLO = the chosen species", emu:read16(VSOLO), want)
+        end
+    elseif MODE == "battle" then
+        H.log(string.format("exp Pidgey %d -> %d, Ivysaur %d -> %d", exp0[1] or -1, exp(0), exp0[2] or -1, exp(1)))
+        H.assertEq("party after: [Pidgey, Ivysaur] in their own slots", #p == 2 and p[1] == 16 and p[2] == 2 and 1 or 0, 1)
+        H.assertEq("battle party count", mid and mid[1], ON and 1 or 2)
+        H.assertEq("battle lead", mid and mid[2], ON and 2 or 16)
+        H.assertTrue("exp baseline read from the full party", (exp0[1] or 0) > 0 and (exp0[2] or 0) > 0)
+        H.assertEq("Pidgey (not family) gained exp", exp(0) > exp0[1] and 1 or 0, ON and 0 or 1)
+        if ON then H.assertEq("Ivysaur (the family) gained exp", exp(1) > exp0[2] and 1 or 0, 1) end
+    elseif MODE == "catch" then
+        H.assertEq("caught (party count)", #p, ON and 2 or 1)
+        if ON then H.assertEq("Mewtwo merged into slot 1", p[2], 150) end
+    elseif MODE == "gift" then
+        H.assertEq("party count (the second gift boxed with Solo on)", #p, ON and 1 or 2)
+    end
+    H.finish()
+end
+
+H.onFrame(function(f)
+    for _, k in ipairs(keys) do
+        if f == k[2] then emu:addKey(k[1]) elseif f == k[3] then emu:clearKey(k[1]) end
+    end
+    if f == 5 then
+        for i = 0, 6 * MON - 1 do emu:write8(P + i, 0) end              -- an empty party, Solo off
+        emu:write8(H.gPlayerPartyCount, 0)
+        emu:write16(VSOLO, 0)
+        if os.getenv("PREFILL") == "1" then                            -- a Pidgey already in the party
+            emu:write16(P + 0x20, 16); emu:write8(P + 0x54, 5); emu:write16(P + 0x56, 20)
+            emu:write8(H.gPlayerPartyCount, 1)
+        end
+        -- The scene script lives in ROM (SCENE, written into a test-only copy by run_solo_test.sh): high EWRAM is
+        -- overwritten during a battle, so a script there resumes after its waitstate into whatever the battle left
+        -- (seen 2026-12-05: a random command then overwrote the party). The script below is only the reference copy.
+        local scene = tonumber(os.getenv("SCENE") or "0")
+        if scene ~= 0 then
+            for i = 1, #s do
+                if emu:read8(scene + i - 1) ~= s:byte(i) then H.assertTrue("scene script in ROM matches byte " .. i, false); H.finish() end
+            end
+            emu:write32(SLOT, scene)
+        else
+            for i = 1, #s do emu:write8(SCRATCH + i - 1, s:byte(i)) end
+            emu:write32(SLOT, SCRATCH)
+        end
+        emu:write32(CB1, QUEUE)
+    end
+    if MODE == "pick" then
+        if not pickAt then                  -- A through the prompt text and its yes/no (Yes is the default)
+            if f > 60 and f % 60 == 0 then press(K.A, f + 1) end
+            if f > 3000 then H.assertTrue("picker reached", false); H.finish() end
+            return
+        end
+        if os.getenv("PREFILL") == "1" then        -- refused inside CM_SoloPickerOpen: B through the refusal text
+            if f > pickAt + 60 and f < pickAt + 600 and f % 40 == 0 then press(K.B, f + 1) end
+            if f == pickAt + 700 then shot("end"); finish() end
+            return
+        end
+        local t0 = pickAt + 60
+        for i, k in ipairs(seq) do
+            if f == t0 + 30 * i then press(k, f + 1) end
+            if SHOTS and f == t0 + 30 * i + 20 then shot("k" .. i) end
+        end
+        local tEnd = t0 + 30 * (#seq + 1)
+        if f > tEnd + 60 and f < tEnd + 600 and f % 40 == 0 then press(K.B, f + 1) end   -- the "Solo Mode is on!" text
+        if f == tEnd + 700 then shot("end"); finish() end
+        return
+    end
+    if MODE == "gift" then
+        if f > 60 and f < 900 and f % 40 == 0 then press(K.B, f + 1) end
+        if f == 1000 then finish() end
+        return
+    end
+    if not bf then
+        if f > 60 and f < 2500 and f % 60 == 0 then press(K.B, f + 1) end
+        if f > 3000 then H.assertTrue("battle started", false); H.finish() end
+        return
+    end
+    local b = f - bf
+    local inBattle = (emu:read8(IN_BATTLE) >> 1) & 1 == 1
+    if b > 60 and b < 900 and b % 30 == 0 then press(K.B, f + 1) end   -- intro texts
+    if b == 950 then
+        mid = {emu:read8(H.gPlayerPartyCount), sp(0)}
+        H.log(string.format("battle party %d lead %d flags %08x", mid[1], mid[2], emu:read32(BTF)))
+        shot("menu")
+    end
+    if MODE == "catch" then
+        if b == 900 then cb2 = emu:read32(0x030030F4) end
+        if cb2 and not bagAt and b > 900 then
+            if emu:read32(0x030030F4) ~= cb2 then bagAt = f; H.log("bag opened at frame " .. f)
+            elseif b % 120 == 0 then emu:write8(0x02023FF8, 1); press(K.A, f + 1) end
+        end
+        if bagAt and f == bagAt + 1 then
+            press(K.RIGHT, f + 60); press(K.RIGHT, f + 120); press(K.A, f + 300); press(K.A, f + 380)
+            for t = f + 800, f + 4000, 80 do press(K.B, t) end
+        end
+    else
+        if b > 950 and b < 9000 and not ended and (b - 950) % 240 == 0 then press(K.A, f + 1); press(K.A, f + 40) end
+        if b > 1100 and b < 9000 and b % 40 == 20 then press(K.B, f) end
+    end
+    if not ended and b > 1000 and not inBattle then
+        ended = f; H.log("battle over at frame " .. f)
+        if os.getenv("WATCH") then
+            local n = 0
+            emu:setWatchpoint(function()
+                n = n + 1
+                if n <= 3 then H.log(string.format("party write #%d at frame %d pc %08x lr %08x", n, H.frame(),
+                    emu:readRegister("pc"), emu:readRegister("lr"))) end
+            end, P + 0x20, C.WATCHPOINT_TYPE.WRITE)
+        end
+    end
+    if os.getenv("DUMP") and ended and (f - ended) % 100 == 0 and f - ended <= 1500 then
+        H.log(string.format("after +%d: sp0 %04x sp1 %04x count %d cb2 %08x", f - ended, sp(0), sp(1),
+            emu:read8(H.gPlayerPartyCount), emu:read32(0x030030F4)))
+    end
+    if ended and f == ended + (os.getenv("DUMP") and 1600 or 400) then shot("end"); finish() end
+    if MODE == "catch" and not ended and b == 7000 then finish() end
+    if b == 12000 then H.log("timeout"); finish() end
+end)

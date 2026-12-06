@@ -25,6 +25,21 @@ local function read32u(a)
     return emu:read8(a) | (emu:read8(a + 1) << 8) | (emu:read8(a + 2) << 16) | (emu:read8(a + 3) << 24)
 end
 local BLOCK = read32u(0x09E6FF2E)
+-- Solo Mode (2026-12-05): the opt-in's No branch is `call <Solo prompt>; nop x3` followed by the replayed gate
+-- (`checkflag 1` = 2B 01 00). Find it from the ROM bytes (no hardcoded offset). While that call is on the script stack the
+-- yes/no on screen is "Play Solo Mode instead?", answered No here: the checkpoint stays a plain CM-off save.
+local SOLO_RET = -1
+for o = 100, 220 do
+    if emu:read8(BLOCK + o) == 0x04 and emu:read8(BLOCK + o + 4) == 0x08 and emu:read8(BLOCK + o + 8) == 0x2B
+        and emu:read8(BLOCK + o + 9) == 0x01 and emu:read8(BLOCK + o + 10) == 0x00 then SOLO_RET = o + 5; break end
+end
+local function inSolo()
+    local depth = emu:read8(0x03000EB0)
+    for i = 0, math.min(depth, 20) - 1 do
+        if SOLO_RET >= 0 and emu:read32(0x03000EBC + 4 * i) == BLOCK + SOLO_RET then return true end
+    end
+    return false
+end
 
 local function blockPos()
     local vals = { emu:read32(0x03000EB8) }
@@ -54,6 +69,11 @@ callbacks:add("frame", function()
         press(START); press(START); phase = "intro"
     elseif phase == "intro" then
         if blockPos() >= 0 then phase = "block" else press(A) end
+    elseif (phase == "block" or phase == "story") and inSolo() then
+        if not WAITEDSOLO then WAITEDSOLO = true; nextAt = f + 90; return end
+        WAITEDSOLO = false
+        console:log(("SOLO prompt answered No at frame %d"):format(f))
+        press(DOWN); press(A)
     elseif phase == "block" then
         local pos = blockPos()
         if pos < 0 then phase = "story"
@@ -75,6 +95,8 @@ callbacks:add("frame", function()
     elseif phase == "settle" then
         if freeRoam() then
             emu:saveStateFile(OUT)
+            console:log(("VAR 0x51E2 (Solo) = %d, party count = %d, CM flag byte = %02x"):format(
+                emu:read16(0x0203B738), emu:read8(0x02024029), emu:read8(0x0203B373)))
             console:log(("CHECKPOINT %s at frame %d"):format(OUT, f))
             os.exit(0)
         end

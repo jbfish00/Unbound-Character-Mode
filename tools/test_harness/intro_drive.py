@@ -69,6 +69,20 @@ def _block_pos():
             return v - _BLOCK
     return -1
 
+# Solo Mode (2026-12-05): the opt-in's No branch is `call <Solo prompt>; nop x3`, then the replayed gate (2B 01 00).
+# Found from the ROM bytes; while its return address is on the script stack the yes/no is "Play Solo Mode instead?",
+# answered No so the drive stays a plain CM-off game.
+_SOLO_RET = -1
+for _o in range(100, 221):
+    _b = _inf.read_memory(_BLOCK + _o, 11).tobytes()
+    if _b[0] == 0x04 and _b[4] == 0x08 and _b[8:11] == b"\x2b\x01\x00":
+        _SOLO_RET = _o + 5
+        break
+
+def _in_solo():
+    depth = _rd(0x03000EB0, 1)
+    return _SOLO_RET >= 0 and any(_rd(0x03000EBC + 4 * i, 4) == _BLOCK + _SOLO_RET for i in range(min(depth, 20)))
+
 def drive_intro_to_freeroam(max_intro_steps=150):
     """Fresh save -> intro -> answer No at the CM prompt -> free-roam."""
     entered = False
@@ -83,6 +97,11 @@ def drive_intro_to_freeroam(max_intro_steps=150):
     # inside the block: No at the opt-in yesno (pos 13: cursor Yes -> Down -> A)
     for step in range(40):
         pos = _block_pos()
+        if _in_solo():
+            _run(1.5)
+            _press("k")
+            _press("x")
+            continue
         if pos < 0:
             break
         if pos == 13:
@@ -100,6 +119,9 @@ def drive_intro_to_freeroam(max_intro_steps=150):
     for step in range(220):
         if _rd(0x03000F9C, 1) == 0 and _rd(0x030030F4, 4) == 0x080565B5:
             return True
+        if _in_solo():
+            _run(1.5)
+            _press("k")
         _press("x")
     print("  intro drive: never reached free-roam")
     return False

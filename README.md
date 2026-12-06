@@ -42,6 +42,13 @@ switch Character Mode off afterwards — start a new game to change or disable i
 
 ---
 
+## ▶️ Solo Mode (new, 2026-12-05)
+
+Instead of a character, play with **one Pokémon**: on a new game, answer **No** to Character Mode, then **Yes** to
+"Play Solo Mode instead?", and pick it by its national Pokédex number (forms in a second list). It joins at Lv. 5,
+only its family can battle or gain EXP, every wild catch succeeds, and gifts go to the PC. Rules and details:
+[`docs/SOLO_MODE.md`](docs/SOLO_MODE.md); every number and form: [`docs/SOLO_DEX.md`](docs/SOLO_DEX.md).
+
 ## What it does
 
 - **New-game prompt** — right after Unbound's difficulty questionnaire, an extra

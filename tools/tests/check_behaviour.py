@@ -152,6 +152,8 @@ def crash_ok(r, site):
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     ship_n, ctl_n = OUT[HACK]
+    if not a and HACK == "unbound" and (ROOT / "build" / "solo_report.json").exists() and (ROOT / "build" / "unbound-cm_nosolo.gba").exists():
+        ship_n = "unbound-cm_nosolo.gba"     # Solo Mode is the newest tier; check_solo.py pins shipping vs this build
     shipped = bytearray(Path(a[0] if a else ROOT / "build" / ship_n).read_bytes())
     sys.path.insert(0, str(ROOT.parent / "cfru-kit" / "tools"))   # Pokemon Legacy (2026-11-28): check the Legacy-off view
     import cfru_legacy

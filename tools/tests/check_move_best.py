@@ -39,6 +39,9 @@ def check(base, built):
 
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    _ns = ROOT / "build" / "unbound-cm_nosolo.gba"     # Solo Mode (2026-12-05), the newest tier: checked by check_solo.py
+    if not a and (ROOT / "build" / "solo_report.json").exists() and _ns.exists():
+        a = [str(_ns)]
     built = bytearray(Path(a[0] if a else ROOT / "build" / "unbound-cm.gba").read_bytes())
     sys.path.insert(0, str(ROOT.parent / "cfru-kit" / "tools"))   # Pokemon Legacy (2026-11-28): check the Legacy-off view
     import cfru_legacy

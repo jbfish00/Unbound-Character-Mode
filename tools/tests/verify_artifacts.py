@@ -116,6 +116,10 @@ def main():
     # The view puts the CM_NO_LEGACY value back at the Legacy bytes only (after checking them), every other byte passes through.
     sys.path.insert(0, os.path.join(ROOT, "..", "cfru-kit", "tools"))
     import cfru_legacy
+    # Solo Mode (2026-12-05): its bytes are pinned by tools/tests/check_solo.py; the sections below check the rest
+    sys.path.insert(0, os.path.join(ROOT, "tools", "tests"))
+    import check_solo
+    rom = bytes(check_solo.solo_off_view(rom, orig))
     rom = bytes(cfru_legacy.legacy_off_view(rom, "unbound", ROOT))
 
     manifest = json.load(open(os.path.join(CM, "characters_manifest.json")))
