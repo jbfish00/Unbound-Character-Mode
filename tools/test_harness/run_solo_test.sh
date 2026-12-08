@@ -59,5 +59,11 @@ for m in battle catch gift; do
     one ${m}_on  $n1 MODE=$m SOLO_ON=1
     one ${m}_off $n0 MODE=$m SOLO_ON=0
 done
+# two-opponent doubles (2026-12-08, user 2026-12-07: a 1-vs-2 double is fine): one family member fights both trainers
+# with the player's second battler absent; a non-family Pidgey never joins; won and lost; Solo off = the whole party
+one two_on    8 MODE=two SOLO_ON=1
+one two_alone 7 MODE=two SOLO_ON=1 ALONE=1
+one two_lose  8 MODE=two SOLO_ON=1 LOSE=1
+one two_off   5 MODE=two SOLO_ON=0
 echo "solo live: $runs runs, $([ $fail = 0 ] && echo 'all pass' || echo 'FAILURES')"
-[ $runs = 8 ] && [ $fail = 0 ]
+[ $runs = 12 ] && [ $fail = 0 ]

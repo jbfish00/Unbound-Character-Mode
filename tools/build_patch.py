@@ -1651,7 +1651,8 @@ SOLO_TRAMPOLINE_DEAD = bytes.fromhex("03e00000380a0003")
 # 0x08966CCA (after `bl 0x089DD704`, seen live 2026-12-05); 0x0882F696 (cfru_retarget's match) and 0x088B6014 are the same
 # tail elsewhere. All three pool words -> CM_SoloFinishBattle, so the merge runs whichever ends the battle.
 SOLO_FINISH_POOLS = (0x08966CD4, 0x0882F6A4, 0x088B6030)
-SOLO_SPECIAL = 0x3D                     # gSpecials[0x3D] = HasEnoughMonsForDoubleBattle 0x080A01F5 (table 0x0815FD60)
+SOLO_FIRST_TURN_POOL = 0x08013860      # TryDoEventsBeforeFirstTurn's pool word = CFRU BattleBeginFirstTurn 0x089BB82D
+SOLO_SPECIAL = 0x3D                    # gSpecials[0x3D] = HasEnoughMonsForDoubleBattle 0x080A01F5 (table 0x0815FD60)
 SOLO_DOUBLE_SCRIPTS = (0x081A4F00, 0x081A4F83)   # FireRed double-trainer scripts: `special 0x3D` (same as RR)
 SOLO_TWO_SCRIPTS = (0x089A5405, 0x089A544E)      # CFRU two-opponent scripts (RR 0x09059D9D / 0x09059DE6, same bytes)
 SOLO_OPTIN_NO = bytes.fromhex("2af818" "16fc510000")   # the opt-in's No branch: clearflag 0x18F8; setvar 0x51FC, 0
@@ -1659,6 +1660,7 @@ SOLO_ON = os.environ.get("CM_NO_SOLO") != "1" and not any(os.environ.get(v) == "
     "CM_NO_BEHAVIOUR", "CM_NO_LEGACY", "CM_NO_COMPAT", "CM_NO_LEGACY_FORMS", "CM_NO_LEGACY_EFFECTS", "CM_NO_MOVEBEST",
     "CM_NO_CRITPLUS2"))
 SOLO_OLD_EVO = os.environ.get("CM_SOLO_OLD_EVO") == "1"   # negative control: no gLeveledUpInBattle remap
+SOLO_OLD_TWO = os.environ.get("CM_SOLO_OLD_TWO") == "1"   # control: the shipped two-opponent early return (whole party)
 
 
 def solo_mode(rom, syms, optin_addr):
@@ -1717,7 +1719,7 @@ def solo_mode(rom, syms, optin_addr):
     obj, elf, binf = (os.path.join(BUILD, "solo_mode" + e) for e in (".o", ".elf", ".bin"))
     run(["arm-none-eabi-gcc", "-c", "-mthumb", "-mcpu=arm7tdmi", "-mtune=arm7tdmi", "-O2", "-ffreestanding",
          "-fno-builtin", "-Wall", "-Wextra", "-Wno-unused-parameter", *["-D%s=%#x" % kv for kv in defs.items()],
-         *(["-DCM_SOLO_OLD_EVO"] if SOLO_OLD_EVO else []), "-o", obj, os.path.join(ROOT, "src", "solo_mode.c")])
+         *(["-DCM_SOLO_OLD_EVO"] if SOLO_OLD_EVO else []), *(["-DCM_SOLO_OLD_TWO"] if SOLO_OLD_TWO else []), "-o", obj, os.path.join(ROOT, "src", "solo_mode.c")])
     run(["arm-none-eabi-ld", "-Ttext", "%#x" % SOLO_ADDR, "--entry", "CM_SoloResetHeap", "-o", elf, obj])
     sec = subprocess.run(["arm-none-eabi-objdump", "-h", elf], check=True, capture_output=True, text=True).stdout
     for _s in (".rodata", ".data", ".bss"):
@@ -1772,6 +1774,11 @@ def solo_mode(rom, syms, optin_addr):
         fo = fp - ROM_BASE
         assert struct.unpack_from("<I", rom, fo)[0] == 0x08015A31, "CFRU end-of-battle pool word %#x moved" % fp
         struct.pack_into("<I", rom, fo, sym["CM_SoloFinishBattle"])
+    # CFRU's first-turn hook (TryDoEventsBeforeFirstTurn 0x0801385C: ldr r0,=BattleBeginFirstTurn; bx r0) -> the 1-vs-2
+    # fix-up for a two-opponent double with one family member, which then calls CFRU's routine (2026-12-08)
+    fo = SOLO_FIRST_TURN_POOL - ROM_BASE
+    assert struct.unpack_from("<I", rom, fo)[0] == 0x089BB82D, "CFRU first-turn pool word moved"
+    struct.pack_into("<I", rom, fo, sym["CM_SoloBeginFirstTurn"])
     go = GMTP_FILE_OFF + 4
     assert struct.unpack_from("<I", rom, go)[0] == syms["CharacterMode_GiveMonToPlayer"] | 1, "gift trampoline word"
     struct.pack_into("<I", rom, go, sym["CM_SoloGiveGate"])

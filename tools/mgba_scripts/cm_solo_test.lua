@@ -27,7 +27,7 @@ local IN_BATTLE, RESULT, BTF = 0x03003529, 0x020370D0, 0x02022B4C
 local SCRATCH, SLOT, CB1 = 0x0203FD00, 0x0203B764, 0x030030F0
 local keys, seq = {}, {}
 for k in string.gmatch(os.getenv("KEYS") or "", "[^,]+") do seq[#seq + 1] = K[k] end
-local bf, mid, ended, exp0 = nil, nil, nil, {}
+local bf, mid, ended, exp0, outcome = nil, nil, nil, {}, nil
 local cb2, bagAt, pickAt = nil, nil, nil
 
 local function u16(v) return string.char(v & 0xFF, (v >> 8) & 0xFF) end
@@ -42,6 +42,19 @@ if MODE == "pick" then
 elseif MODE == "battle" then
     on = ON and setvar(VAR_SOLO, 1) or ""
     s = give(16, 10) .. give(2, 10) .. on .. wild(0x120, 2) .. string.char(0x02)
+elseif MODE == "two" or MODE == "dbl" then
+    -- a forced two-opponent double (flag 0x909 + VAR_SECOND_OPPONENT 0x5010, then `trainerbattle 3`): CFRU makes it a
+    -- double with two trainers. [Pidgey Lv10, Ivysaur Lv100], Solo = Bulbasaur: the family is one Pokemon.
+    on = ON and setvar(VAR_SOLO, 1) or ""
+    local T = u32(0x087D6C37)
+    local cmd = MODE == "dbl" and (string.char(0x5C, 0x04) .. u16(0x177) .. u16(0) .. T .. T .. T) or
+        -- CFRU sTwoOpponentBattleParams: mode, A, B (u16), npc A, npc B (u8), local id (u16), intro A/B, defeat A/B,
+        -- cannot-battle A/B (u32); the end script is what follows. (2026-12-08: an extra u16 here shifted every
+        -- pointer by 2 and the battle "returned" into junk.)
+        (string.char(0x5C, 0x0B) .. u16(0x177) .. u16(0x176) .. string.char(0, 0) .. u16(0) ..
+        T .. T .. T .. T .. T .. T)
+    -- LOSE=1: Ivysaur Lv5, so the lone family member faints and the battle is lost (no Pidgey may be sent in)
+    s = (os.getenv("ALONE") and "" or give(16, 10)) .. give(2, os.getenv("LOSE") and 5 or 100) .. on .. cmd .. string.char(0x02)
 elseif MODE == "catch" then
     on = ON and setvar(VAR_SOLO, 25) or ""
     s = give(25, 50) .. on .. string.char(0x44) .. u16(4) .. u16(10) .. wild(150, 50) .. string.char(0x02)
@@ -106,14 +119,34 @@ local function finish()
             H.assertEq("level 5", lvl(0), 5)
             H.assertEq("VAR_SOLO = the chosen species", emu:read16(VSOLO), want)
         end
-    elseif MODE == "battle" then
+    elseif MODE == "two" then
+        -- a two-opponent double (user 2026-12-07: a 1-vs-2 double is fine). Solo with one family member: the player's
+        -- second battler is absent (CM_SoloBeginFirstTurn), so one Ivysaur fights both trainers; Pidgey never joins.
+        local alone, lose = os.getenv("ALONE") ~= nil, os.getenv("LOSE") ~= nil
         H.log(string.format("exp Pidgey %d -> %d, Ivysaur %d -> %d", exp0[1] or -1, exp(0), exp0[2] or -1, exp(1)))
+        H.assertTrue("battle was a double", mid and (mid[3] & 1) == 1)
+        if ON then
+            H.assertEq("player-right battler absent (1-vs-2)", mid and (mid[4] & 4) ~= 0 and 1 or 0, 1)
+            H.assertEq("the absent battler has 0 HP", mid and mid[5], 0)
+        end
+        H.assertEq("battle lead", mid and mid[2], (ON or alone) and 2 or 16)
+        H.assertEq("battle outcome (1 won, 2 lost)", outcome, lose and 2 or 1)
+        if alone then
+            H.assertEq("party after: [Ivysaur]", #p == 1 and p[1] == 2 and 1 or 0, 1)
+        else
+            H.assertEq("party after: [Pidgey, Ivysaur] in their own slots", #p == 2 and p[1] == 16 and p[2] == 2 and 1 or 0, 1)
+            if ON then H.assertEq("Pidgey (not family) gained no exp", exp(0) == exp0[1] and 1 or 0, 1) end
+        end
+        H.assertEq("VAR_SOLO kept", emu:read16(VSOLO), ON and 1 or 0)
+    elseif MODE == "battle" or MODE == "dbl" then
+        H.log(string.format("exp Pidgey %d -> %d, Ivysaur %d -> %d", exp0[1] or -1, exp(0), exp0[2] or -1, exp(1)))
+        if MODE == "two" then H.assertTrue("battle was a double", mid and (mid[3] & 1) == 1) end
         H.assertEq("party after: [Pidgey, Ivysaur] in their own slots", #p == 2 and p[1] == 16 and p[2] == 2 and 1 or 0, 1)
         H.assertEq("battle party count", mid and mid[1], ON and 1 or 2)
         H.assertEq("battle lead", mid and mid[2], ON and 2 or 16)
         H.assertTrue("exp baseline read from the full party", (exp0[1] or 0) > 0 and (exp0[2] or 0) > 0)
         H.assertEq("Pidgey (not family) gained exp", exp(0) > exp0[1] and 1 or 0, ON and 0 or 1)
-        if ON then H.assertEq("Ivysaur (the family) gained exp", exp(1) > exp0[2] and 1 or 0, 1) end
+        if ON and MODE == "battle" then H.assertEq("Ivysaur (the family) gained exp", exp(1) > exp0[2] and 1 or 0, 1) end
     elseif MODE == "catch" then
         H.assertEq("caught (party count)", #p, ON and 2 or 1)
         if ON then H.assertEq("Mewtwo merged into slot 1", p[2], 150) end
@@ -177,16 +210,18 @@ H.onFrame(function(f)
         return
     end
     if not bf then
-        if f > 60 and f < 2500 and f % 60 == 0 then press(K.B, f + 1) end
-        if f > 3000 then H.assertTrue("battle started", false); H.finish() end
+        if f > 60 and f < 7500 and f % 60 == 0 then press(K.B, f + 1) end
+        if f == 2900 or f == 6900 then shot("stuck") end
+        if f > 7000 then H.assertTrue("battle started", false); H.finish() end
         return
     end
     local b = f - bf
     local inBattle = (emu:read8(IN_BATTLE) >> 1) & 1 == 1
     if b > 60 and b < 900 and b % 30 == 0 then press(K.B, f + 1) end   -- intro texts
     if b == 950 then
-        mid = {emu:read8(H.gPlayerPartyCount), sp(0)}
-        H.log(string.format("battle party %d lead %d flags %08x", mid[1], mid[2], emu:read32(BTF)))
+        mid = {emu:read8(H.gPlayerPartyCount), sp(0), emu:read32(BTF), emu:read8(0x02023D70),
+               emu:read16(0x02023BE4 + 2 * 0x58 + 0x28)}   -- gAbsentBattlerFlags, gBattleMons[2].hp (player right)
+        H.log(string.format("battle party %d lead %d flags %08x absent %02x hp2 %d", mid[1], mid[2], mid[3], mid[4], mid[5]))
         shot("menu")
     end
     if MODE == "catch" then
@@ -200,11 +235,17 @@ H.onFrame(function(f)
             for t = f + 800, f + 4000, 80 do press(K.B, t) end
         end
     else
-        if b > 950 and b < 9000 and not ended and (b - 950) % 240 == 0 then press(K.A, f + 1); press(K.A, f + 40) end
-        if b > 1100 and b < 9000 and b % 40 == 20 then press(K.B, f) end
+        local dbl = MODE == "two" or MODE == "dbl"
+        local lim = dbl and 30000 or 9000
+        if b > 950 and b < lim and not ended and (b - 950) % 240 == 0 then
+            press(K.A, f + 1); press(K.A, f + 40)
+            if dbl then press(K.A, f + 80) end               -- a double asks for the target too
+        end
+        if b > 1100 and b < lim and b % 40 == (dbl and 30 or 20) and (not dbl or (b - 950) % 240 > 120) then press(K.B, f) end
+        if SHOTS and dbl and b % 2000 == 0 and b < lim then shot("t" .. b) end
     end
     if not ended and b > 1000 and not inBattle then
-        ended = f; H.log("battle over at frame " .. f)
+        ended = f; outcome = emu:read8(0x02023E8A); H.log("battle over at frame " .. f .. " outcome " .. outcome)
         if os.getenv("WATCH") then
             local n = 0
             emu:setWatchpoint(function()
@@ -220,5 +261,5 @@ H.onFrame(function(f)
     end
     if ended and f == ended + (os.getenv("DUMP") and 1600 or 400) then shot("end"); finish() end
     if MODE == "catch" and not ended and b == 7000 then finish() end
-    if b == 12000 then H.log("timeout"); finish() end
+    if b == 40000 then H.log("timeout"); finish() end
 end)
