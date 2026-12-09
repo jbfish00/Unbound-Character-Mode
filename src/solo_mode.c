@@ -61,6 +61,10 @@ typedef volatile unsigned short vu16;
 #define TryRevertMega        ((void (*)(void *))     0x089F77B1)
 #define TryRevertGigantamax  ((void (*)(void *))     0x089D9D35)
 #define TryRevertOriginFormes ((void (*)(void *, u8)) 0x089E5D09)
+#define Memcpy              ((void (*)(void *, const void *, u32)) 0x081E5E79)
+#define CompactPartySlots   ((void (*)(void))   0x080937DD)
+#define CM_Sweep            ((void (*)(void))       CM_SWEEP_ADDR)   /* CharacterMode_SweepPartyToPC */
+#define MON_CANT_GIVE 2
 #define CM_GiveMonToPlayer   ((u8 (*)(void *))       CM_GIVE_ADDR)   /* CharacterMode_GiveMonToPlayer (src/character_mode.c) */
 #define CM_CatchOdds         ((u32 (*)(u32))         CM_ODDS_ADDR)   /* CharacterMode_CatchOdds */
 #define gSaveBlock2Ptr    (*(u8 * volatile *) 0x0300500C)
@@ -141,12 +145,12 @@ static int PartyHasMon(void)
  * CharacterMode_GiveMonToPlayer prepares a PC-bound gift (form reverts, the player as OT). Everything else (a catch in
  * battle, the first Pokemon, Solo off) is Character Mode's gate exactly as before; with CM off that is CFRU's own
  * GiveMonToPlayer, so a Solo catch joins the battle party and CM_SoloFinishBattle merges it. */
-u8 CM_SoloGiveGate(void *mon)
+/* A gift / egg / trade that goes to a box is prepared the way CharacterMode_GiveMonToPlayer prepares a PC-bound gift:
+ * form reverts, the player as OT. */
+static void SoloPrepForBox(void *mon)
 {
     u8 *sb2;
 
-    if (!CM_SoloSpecies() || (gMainInBattleByte & GMAIN_INBATTLE_BIT) || !PartyHasMon())
-        return CM_GiveMonToPlayer(mon);
     TryFormRevert(mon);
     TryRevertMega(mon);
     TryRevertGigantamax(mon);
@@ -155,7 +159,60 @@ u8 CM_SoloGiveGate(void *mon)
     SetMonData(mon, MON_DATA_OT_GENDER, sb2 + 8);
     SetMonData(mon, MON_DATA_OT_ID, sb2 + 10);
     TryRevertOriginFormes(mon, 1);
+}
+
+u8 CM_SoloGiveGate(void *mon)
+{
+    if (!CM_SoloSpecies() || (gMainInBattleByte & GMAIN_INBATTLE_BIT) || !PartyHasMon())
+        return CM_GiveMonToPlayer(mon);
+    SoloPrepForBox(mon);
     return SendMonToPC(mon);
+}
+
+/* Daycare egg (2026-12-08, user ruling: eggs go to the PC in Solo). GiveEggFromDaycare ends with
+ * Memcpy(&gPlayerParty[5], &egg, 100); CompactPartySlots(); CalculatePlayerPartyCount() (both ROMs' Memcpy literal ->
+ * here). With Solo on and a party, the egg is boxed instead and slot 5 is left alone (the compaction is then a no-op).
+ * Full boxes: fall through to the party copy, as before. Every other Memcpy of that function passes through unchanged. */
+void CM_SoloEggCopy(void *dst, const void *src, u32 n)
+{
+    if ((u8 *) dst == gPlayerParty + 5 * MON_SIZE && n == MON_SIZE && CM_SoloSpecies() && PartyHasMon()) {
+        SoloPrepForBox((void *) src);
+        if (SendMonToPC((void *) src) != MON_CANT_GIVE)
+            return;
+    }
+    Memcpy(dst, src, n);
+}
+
+/* In-game trade (2026-12-08, same ruling): the three trade junctions' tail script runs `special 0x1AF`
+ * (CharacterMode_SweepPartyToPC; the egg-hatch and PC-exit tails use the same special). gSpecials[0x1AF] -> here. The
+ * trade tails are told apart by where the script pointer is (their blob, SOLO_TRADE_TAIL_*). The trade scene put the
+ * received Pokemon into the traded-away slot (VAR 0x8005): box it, unless that would leave the party with no family
+ * member or empty. Everything else = Character Mode's sweep (a no-op with CM off). */
+void CM_SoloSweep(void)
+{
+    u32 sp = (u32) gScriptPtr;
+
+    if (sp >= SOLO_TRADE_TAIL_ADDR && sp < SOLO_TRADE_TAIL_ADDR + SOLO_TRADE_TAIL_LEN && CM_SoloSpecies()) {
+        u16 solo = CM_SoloSpecies(), slot = VarGet(0x8005);
+        u8 *mon = gPlayerParty + (slot % 6) * MON_SIZE;
+        int i, others = 0;
+
+        if (slot < 6 && gPlayerPartyCount > 1) {
+            for (i = 0; i < 6; i++)
+                if (i != slot && SoloFighter(solo, gPlayerParty + i * MON_SIZE, 0))
+                    others++;
+            if (others || !SoloFighter(solo, mon, 0)) {
+                SoloPrepForBox(mon);
+                if (SendMonToPC(mon) != MON_CANT_GIVE) {
+                    ZeroMonData(mon);
+                    CompactPartySlots();
+                    CalculatePlayerPartyCount();
+                }
+            }
+        }
+        return;
+    }
+    CM_Sweep();
 }
 
 /* The catch decision at 0x089C8D58 (cmp r5,#254; bls) was a BL to CharacterMode_CatchOddsStub; it is now a BL here.

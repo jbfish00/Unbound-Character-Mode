@@ -47,7 +47,11 @@ Mode does).
 - Character Mode is off in a Solo save. Everything that applies to every save still does (EXP rate, Extras, HMs from
   the bag, free tutors).
 
-Not done yet: eggs and in-game trades still put their Pokémon in the party (not the PC).
+Gifts to the PC (2026-12-08, user ruling): scripted eggs (`giveegg`) and every `givemon` already went through
+GiveMonToPlayer's gate. A Daycare egg (GiveEggFromDaycare's own Memcpy into party slot 5) is boxed instead, and an
+in-game trade's received Pokémon (the trade scene copies it over the traded-away slot, `VAR 0x8005`) is boxed by the
+trade tails' sweep. Both keep the old behaviour when the boxes are full (the egg) or when the box would leave the party
+with no family member (the trade).
 
 ## Code
 
@@ -55,12 +59,14 @@ Not done yet: eggs and in-game trades still put their Pokémon in the party (not
 |---|---|
 | state | var 0x51E2 = the chosen species (0 = off); 0x51E5 / 0x51E9 hold the battle copy's pointer for one battle. No script var operand or literal in the base ROM. NOT 0x51F8 / 0x51F9: the live harness's script-queue slot |
 | tables | `tools/character_mode/solo_dex.py` (the DPE donor: species.h, Species_To_Pokdex_Table.c, the evolution table, the ROM's own name table) -> `../cfru-kit/tools/cfru_solo.py`. Labels are stored only for numbers with several forms; the others print the game's species name |
-| code | `src/solo_mode.c` at 0x08B47000, tables / texts / the prompt script from 0x08B48000 (the injection block's blank tail below the crit stub, in BL reach of the catch-odds site) |
+| code | `src/solo_mode.c` at 0x08B47000, tables / texts / the prompt script from 0x08B48400 (the injection block's blank tail below the crit stub, in BL reach of the catch-odds site) |
 | prompt | the opt-in's No / cancel branch (8 bytes: clearflag CM; setvar id 0) -> `call <Solo prompt>; nop x3`; the prompt replays those two commands, then yes/no -> `callnative CM_SoloPickerOpen` -> `givemon VAR_SOLO, 5` |
 | battle start | CB2_InitBattle's first BL (MoveSaveBlocks_ResetHeap, 0x0800FD9E) -> CheckHeap+32 trampoline -> `CM_SoloResetHeap` (same vanilla site as RR) |
 | battle end | CFRU's end-of-battle tails: Unbound has three copies; the pool words 0x08966CD4 (a wild battle ends here, seen live), 0x0882F6A4 and 0x088B6030 -> `CM_SoloFinishBattle` |
 | gift / catch | GiveMonToPlayer's entry trampoline word (0x089C9060, was `CharacterMode_GiveMonToPlayer`) -> `CM_SoloGiveGate`: out of battle with a party -> the PC; else Character Mode's gate as before |
 | catch odds | the odds compare's BL (0x089C8D58, was `CharacterMode_CatchOddsStub`) -> `CM_SoloCatchOddsStub`: 255 in Solo, else `CharacterMode_CatchOdds` |
+| Daycare egg | GiveEggFromDaycare's Memcpy literal (0x089D42A0, was 0x081E5E79) -> `CM_SoloEggCopy`: Solo on, a party, dst = party slot 5, 100 bytes -> `SendMonToPC`; anything else is the plain Memcpy |
+| in-game trade | `gSpecials[0x1AF]` (was `CharacterMode_SweepPartyToPC`, the same special the hatch and PC-exit tails use) -> `CM_SoloSweep`: when the script pointer is inside the trade tails' blob (`SOLO_TRADE_TAIL_*`), boxes party slot `VAR 0x8005` and compacts; otherwise Character Mode's sweep |
 | doubles | `gSpecials[0x3D]` -> `CM_SoloHasEnoughMons` (FireRed's double-trainer scripts 0x081A4F00 / 0x081A4F83, CFRU's two-opponent scripts 0x089A5405 / 0x089A544E): one living family member is enough for all four |
 | 1-vs-2 | a two-opponent double with one family member: `CM_SoloResetHeap` adds a fainted clone in slot 1 (outside the slot map). FireRed's `SetBattlePartyIds` finds no second living mon and leaves the player's second battler on slot 0 (the same Pokémon twice), so TryDoEventsBeforeFirstTurn's pool word (0x08013860, was CFRU's BattleBeginFirstTurn 0x089BB82D) -> `CM_SoloBeginFirstTurn`: once, after the intro, it moves that battler onto the clone, sets its HP to 0 and its `gAbsentBattlerFlags` bit, and hides its healthbox and sprite (the state the engine reaches itself when a partner faints with nothing left to send), then calls CFRU's routine |
 
@@ -70,10 +76,10 @@ puts back the old two-opponent early return (whole party).
 
 ## Verified
 
-- Static: `tools/tests/check_solo.py`, 13 checks and 13 tampers (incl. the first-turn pool word), plus `--control` on the `CM_NO_SOLO` build and the
+- Static: `tools/tests/check_solo.py`, 14 checks and 15 tampers (incl. the first-turn pool word, the egg literal, gSpecials[0x1AF]), plus `--control` on the `CM_NO_SOLO` build and the
   shipping ROM differing from it only in Solo's bytes. `verify_artifacts.py` checks the rest through `solo_off_view`;
   the Legacy / behaviour / move checkers run on the `CM_NO_SOLO` build.
-- Live: `tools/test_harness/run_solo_test.sh`, 12 runs from the free-roam checkpoint (headless mGBA; scene scripts in
+- Live: `tools/test_harness/run_solo_test.sh`, 18 runs from the free-roam checkpoint (headless mGBA; scene scripts in
   test-only ROM copies, since high EWRAM is overwritten during a battle):
   - picker: the real prompt -> Yes -> No. 026 -> form list -> Raichu-Alola given at Lv. 5, VAR_SOLO set; refused with a
     Pokémon already in the party
@@ -89,6 +95,10 @@ puts back the old two-opponent early return (whole party).
 - The new-game intro reaches the prompt organically: `mk_checkpoint_field.lua` sees "Play Solo Mode instead?" after
   answering No to Character Mode (and answers No, so its checkpoint stays a plain save).
 
-Not seen: a full-party catch going to the PC, a partner battle, two trainers spotting the player at once (same
+  - gifts (2026-12-08): `egg_on/off` (scripted `giveegg`: boxed / party of 2), `eggcopy_on/off` (the Daycare Memcpy literal,
+    called through a test stub with a Pidgey as the \"egg\": slot 5 empty with Solo on, filled with it off), `trade_on/off`
+    (the shared trade subroutine at 0x09E9459C: party [Bulbasaur] with Solo on, the received Pokémon replaces Pidgey with it off)
+
+Not seen: a real Daycare with a bred egg (the Memcpy call is tested through a stub, not GiveEggFromDaycare itself), a full-party catch going to the PC, a partner battle, two trainers spotting the player at once (same
 battle-type flags as the scene above), a doubles
 trainer fought as a single (RR saw it live; same CFRU rule here), an evolution after a Solo battle.

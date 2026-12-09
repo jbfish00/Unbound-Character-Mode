@@ -16,8 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ROM_IN = ROOT / "rom" / "Pokemon Unbound (v2.1.1.1).gba"
-EXPECT_CHECKS = 13
-SOLO_ADDR, SOLO_DATA, SOLO_END = 0x08B47000, 0x08B48000, 0x08B4FC00
+EXPECT_CHECKS = 14
+SOLO_ADDR, SOLO_DATA, SOLO_END = 0x08B47000, 0x08B48400, 0x08B4FC00
 TRAMP, TRAMP_DEAD = 0x08002C0C, bytes.fromhex("03e00000380a0003")
 RESET_BL, RESET_HEAP = 0x0800FD9E, 0x0804C0A4
 FINISH_POOLS, FREE_RESET = (0x08966CD4, 0x0882F6A4, 0x088B6030), 0x08015A31   # Unbound's three end-of-battle tails
@@ -26,6 +26,8 @@ ODDS_BL, ODDS_ORIG = 0x089C8D58, bytes.fromhex("FE2D63D9")
 SPECIAL, HAS_ENOUGH = 0x0815FD60 + 4 * 0x3D, 0x080A01F5
 DOUBLE_SCRIPTS = (0x081A4F00, 0x081A4F83, 0x089A5405, 0x089A544E)
 SEND_TO_PC = 0x08A04CB1
+EGG_POOL, EGG_MEMCPY = 0x089D42A0, 0x081E5E79   # GiveEggFromDaycare's Memcpy literal (2026-12-08, eggs to the PC)
+SWEEP_SPECIAL = 0x0815FD60 + 4 * 0x1AF            # gSpecials[0x1AF] = the CM sweep (trade / hatch / PC-exit tails)
 FIRST_TURN_POOL, BEGIN_FIRST_TURN = 0x08013860, 0x089BB82D   # TryDoEventsBeforeFirstTurn's pool word -> CFRU (2026-12-08)
 TWO_FIXUP_LITS = (0x02023BC8, 0x02023BCE, 0x02023BD6, 0x02023D70, 0x08048189)   # exec flags, party ids, positions, absent, SetHealthboxSpriteInvisible
 OPTIN_NO = bytes.fromhex("2af818" "16fc510000")
@@ -96,6 +98,10 @@ def solo_off_view(patched, orig):
     if u32(b, SPECIAL) == s["CM_SoloHasEnoughMons"]:
         b[o(SPECIAL):o(SPECIAL) + 4] = orig[o(SPECIAL):o(SPECIAL) + 4]
     b[o(SOLO_ADDR):o(SOLO_END)] = orig[o(SOLO_ADDR):o(SOLO_END)]
+    if u32(b, EGG_POOL) == s["CM_SoloEggCopy"]:
+        b[o(EGG_POOL):o(EGG_POOL) + 4] = orig[o(EGG_POOL):o(EGG_POOL) + 4]
+    if u32(b, SWEEP_SPECIAL) == s["CM_SoloSweep"]:
+        struct.pack_into("<I", b, o(SWEEP_SPECIAL), cs["CharacterMode_SweepPartyToPC"] | 1)
     if u32(b, GMTP_WORD) == s["CM_SoloGiveGate"]:
         struct.pack_into("<I", b, o(GMTP_WORD), cs["CharacterMode_GiveMonToPlayer"] | 1)
     if bl_target(b, ODDS_BL) == s["CM_SoloCatchOddsStub"] & ~1:
@@ -139,6 +145,13 @@ def checks(rom, orig, rep, cs):
        "the absent-battler fix-up's addresses", u32(orig, FIRST_TURN_POOL) == BEGIN_FIRST_TURN
        and u32(rom, FIRST_TURN_POOL) == s["CM_SoloBeginFirstTurn"] and lit(BEGIN_FIRST_TURN) in ft
        and all(lit(v) in ft for v in TWO_FIXUP_LITS))
+    ec = code("CM_SoloEggCopy", 0x80)
+    sw = code("CM_SoloSweep", 0x400)
+    ok("gifts (2026-12-08): GiveEggFromDaycare's Memcpy literal -> CM_SoloEggCopy; gSpecials[0x1AF] (base CharacterMode_SweepPartyToPC) "
+       "-> CM_SoloSweep, which knows the trade tails' blob and falls back to CM_SweepPartyToPC",
+       u32(orig, EGG_POOL) == EGG_MEMCPY and u32(rom, EGG_POOL) == s["CM_SoloEggCopy"] and lit(EGG_MEMCPY) in ec
+       and u32(rom, SWEEP_SPECIAL) == s["CM_SoloSweep"] and u32(orig, SWEEP_SPECIAL) != s["CM_SoloSweep"]
+       and (lit(df["SOLO_TRADE_TAIL_ADDR"]) in sw or lit(-df["SOLO_TRADE_TAIL_ADDR"]) in sw) and lit(df["CM_SWEEP_ADDR"]) in sw and df["SOLO_TRADE_TAIL_LEN"] > 0)
     hc = code("CM_SoloHasEnoughMons", 0x100)
     ok("gSpecials[0x3D] -> CM_SoloHasEnoughMons (calls the original; knows all four `special 0x3D` script sites, "
        "which are intact)", u32(orig, SPECIAL) == HAS_ENOUGH and u32(rom, SPECIAL) == s["CM_SoloHasEnoughMons"]
@@ -186,7 +199,8 @@ def checks(rom, orig, rep, cs):
     if ns.exists():
         c = ns.read_bytes()
         allowed = [(o(SOLO_ADDR), o(SOLO_END)), (o(TRAMP), o(TRAMP) + 8), (o(RESET_BL), o(RESET_BL) + 4),
-                   (o(SPECIAL), o(SPECIAL) + 4), (o(FIRST_TURN_POOL), o(FIRST_TURN_POOL) + 4)] + [(o(fp), o(fp) + 4) for fp in FINISH_POOLS] + [ (o(GMTP_WORD), o(GMTP_WORD) + 4),
+                   (o(SPECIAL), o(SPECIAL) + 4), (o(FIRST_TURN_POOL), o(FIRST_TURN_POOL) + 4),
+                   (o(EGG_POOL), o(EGG_POOL) + 4), (o(SWEEP_SPECIAL), o(SWEEP_SPECIAL) + 4)] + [(o(fp), o(fp) + 4) for fp in FINISH_POOLS] + [ (o(GMTP_WORD), o(GMTP_WORD) + 4),
                    (o(ODDS_BL), o(ODDS_BL) + 4)] + ([(o(no), o(no) + 8)] if no else [])
         stray = [i for i in range(len(c)) if c[i] != rom[i] and not any(x <= i < y for x, y in allowed)][:5]
         ok("the shipping ROM differs from the CM_NO_SOLO build only in Solo's bytes (window, trampoline, 2 BLs, pool word, "
@@ -202,7 +216,7 @@ def main():
     orig = ROM_IN.read_bytes()
     if "--control" in a:
         c = Path(a[a.index("--control") + 1]).read_bytes()
-        same = all(c[o(x):o(x) + 4] == orig[o(x):o(x) + 4] for x in (RESET_BL, SPECIAL, FIRST_TURN_POOL) + FINISH_POOLS) \
+        same = all(c[o(x):o(x) + 4] == orig[o(x):o(x) + 4] for x in (RESET_BL, SPECIAL, FIRST_TURN_POOL, EGG_POOL) + FINISH_POOLS) \
             and all(v == 0xFF for v in c[o(SOLO_ADDR):o(SOLO_END)]) and optin_no(c) is not None \
             and bytes(c[o(optin_no(c)):o(optin_no(c)) + 8]) == OPTIN_NO
         print(("PASS" if same else "FAIL") + " control build carries no Solo patch")
@@ -232,6 +246,8 @@ def main():
         "catch-odds BL back to the CM stub": lambda r: r.__setitem__(slice(o(ODDS_BL), o(ODDS_BL) + 4), bl(ODDS_BL, cs["CharacterMode_CatchOddsStub"] & ~1)),
         "gSpecials[0x3D] restored": rev(SPECIAL),
         "first-turn pool word restored (no 1-vs-2 fix-up)": rev(FIRST_TURN_POOL),
+        "Daycare egg Memcpy literal restored (egg goes to the party)": rev(EGG_POOL),
+        "gSpecials[0x1AF] back to the CM sweep (a traded-for Pokemon stays in the party)": rev(SWEEP_SPECIAL),
         "opt-in No branch restored": lambda r: r.__setitem__(slice(o(no), o(no) + 8), OPTIN_NO),
         "prompt: VAR_SOLO guard compares the wrong var": lambda r: struct.pack_into("<H", r, o(d["prompt"]) + 9, 0x51FC),
         "Raichu-Alola cut off Pichu's family": lambda r: struct.pack_into("<H", r, o(df["SOLO_FAMILY_ADDR"]) + 2 * 0x3FE, 0x3FE),

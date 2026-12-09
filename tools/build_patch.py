@@ -1603,6 +1603,8 @@ def main():
         print(f"wrote {out} sha1 {sha1(rom)} (CM_NO_SOLO control)")
         return
     if SOLO_ON:
+        global SOLO_TRADE_TAIL
+        SOLO_TRADE_TAIL = (addr(off_trade_tails), len(trade_blob))
         solo_mode(rom, syms, addr(off_optin))
 
     # 8. outputs
@@ -1637,7 +1639,7 @@ def main():
 # below the crit stub (0x08B462D0..0x08B4FC00 is 0xFF in base and build; asserted blank before the write). In BL reach of
 # the catch-odds site (0x089C8D58). Applied LAST, as the newest tier: CM_NO_SOLO=1 writes build/unbound-cm_nosolo.gba
 # = the previous release byte for byte, and every older control (which returns earlier) leaves Solo out too.
-SOLO_ADDR, SOLO_DATA_ADDR, SOLO_END = 0x08B47000, 0x08B48000, 0x08B4FC00
+SOLO_ADDR, SOLO_DATA_ADDR, SOLO_END = 0x08B47000, 0x08B48400, 0x08B4FC00
 SOLO_VARS = (0x51E2, 0x51E5, 0x51E9)    # species, battle-copy pointer hi / lo. No setvar / addvar / subvar / copyvar /
                                         # compare operand and no u32 literal in the base ROM (2026-12-05 scan: the one byte
                                         # match each is inside graphics). NOT 0x51F8 / 0x51F9: the live harness's script-queue
@@ -1655,6 +1657,9 @@ SOLO_FIRST_TURN_POOL = 0x08013860      # TryDoEventsBeforeFirstTurn's pool word 
 SOLO_SPECIAL = 0x3D                    # gSpecials[0x3D] = HasEnoughMonsForDoubleBattle 0x080A01F5 (table 0x0815FD60)
 SOLO_DOUBLE_SCRIPTS = (0x081A4F00, 0x081A4F83)   # FireRed double-trainer scripts: `special 0x3D` (same as RR)
 SOLO_TWO_SCRIPTS = (0x089A5405, 0x089A544E)      # CFRU two-opponent scripts (RR 0x09059D9D / 0x09059DE6, same bytes)
+SOLO_EGG_MEMCPY_POOL = 0x089D42A0      # GiveEggFromDaycare's Memcpy literal (the egg -> gPlayerParty[5] copy), 0x081E5E79
+SOLO_SWEEP_SPECIAL = 0x1AF             # gSpecials[0x1AF] = CharacterMode_SweepPartyToPC (trade / hatch / PC-exit tails)
+SOLO_TRADE_TAIL = (0, 0)               # (address, length) of the trade tails blob; set by main()
 SOLO_OPTIN_NO = bytes.fromhex("2af818" "16fc510000")   # the opt-in's No branch: clearflag 0x18F8; setvar 0x51FC, 0
 SOLO_ON = os.environ.get("CM_NO_SOLO") != "1" and not any(os.environ.get(v) == "1" for v in (
     "CM_NO_BEHAVIOUR", "CM_NO_LEGACY", "CM_NO_COMPAT", "CM_NO_LEGACY_FORMS", "CM_NO_LEGACY_EFFECTS", "CM_NO_MOVEBEST",
@@ -1709,6 +1714,8 @@ def solo_mode(rom, syms, optin_addr):
     put("t_on", enc("Solo Mode is on! Only this Pokemon's\nfamily can battle."))
     put("t_refused", enc("Solo Mode can only be chosen before\nyou have any Pokemon."))
     defs = dict(VAR_SOLO=SOLO_VARS[0], VAR_SOLO_HI=SOLO_VARS[1], VAR_SOLO_LO=SOLO_VARS[2],
+                CM_SWEEP_ADDR=syms["CharacterMode_SweepPartyToPC"] | 1,
+                SOLO_TRADE_TAIL_ADDR=SOLO_TRADE_TAIL[0], SOLO_TRADE_TAIL_LEN=SOLO_TRADE_TAIL[1],
                 CM_GIVE_ADDR=syms["CharacterMode_GiveMonToPlayer"] | 1, CM_ODDS_ADDR=syms["CharacterMode_CatchOdds"] | 1,
                 SOLO_FAMILY_ADDR=a["family"], SOLO_NUMS_ADDR=a["nums"], SOLO_FIRST_ADDR=a["first"],
                 SOLO_SPECIES_ADDR=a["species"], SOLO_LABELS_ADDR=a["labels"], SOLO_LABIDX_ADDR=a["labidx"],
@@ -1783,6 +1790,12 @@ def solo_mode(rom, syms, optin_addr):
     assert struct.unpack_from("<I", rom, go)[0] == syms["CharacterMode_GiveMonToPlayer"] | 1, "gift trampoline word"
     struct.pack_into("<I", rom, go, sym["CM_SoloGiveGate"])
     bl_patch(ROM_BASE + CATCH_ODDS_FILE_OFF, syms["CharacterMode_CatchOddsStub"] & ~1, sym["CM_SoloCatchOddsStub"] & ~1)
+    fo = SOLO_EGG_MEMCPY_POOL - ROM_BASE
+    assert struct.unpack_from("<I", rom, fo)[0] == 0x081E5E79, "GiveEggFromDaycare Memcpy literal moved"
+    struct.pack_into("<I", rom, fo, sym["CM_SoloEggCopy"])
+    fo = 0x0815FD60 + 4 * SOLO_SWEEP_SPECIAL - ROM_BASE
+    assert struct.unpack_from("<I", rom, fo)[0] == syms["CharacterMode_SweepPartyToPC"] | 1, "gSpecials[0x1AF] is not the CM sweep"
+    struct.pack_into("<I", rom, fo, sym["CM_SoloSweep"])
     sp = 0x0815FD60 + 4 * SOLO_SPECIAL - ROM_BASE
     assert struct.unpack_from("<I", rom, sp)[0] == 0x080A01F5, "gSpecials[0x3D] moved"
     struct.pack_into("<I", rom, sp, sym["CM_SoloHasEnoughMons"])

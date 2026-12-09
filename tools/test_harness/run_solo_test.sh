@@ -26,19 +26,21 @@ i = nums.index(26)
 print("ALOLA=%d" % struct.unpack_from("<H", b, o(d["SOLO_SPECIES_ADDR"]) + 2 * (first[i] + 1))[0])
 print("PROMPT=%d" % int(r["data"]["prompt"], 16))
 print("PICKER_OPEN=%d" % int(r["syms"]["CM_SoloPickerOpen"], 16))
+print("EGGCOPY=%d" % int(r["syms"]["CM_SoloEggCopy"], 16))
 v = d["VAR_SOLO"]; print("VAR_SOLO=%d" % v); print("VAR_SOLO_ADDR=%d" % (0x0203B768 + 2 * (v - 0x51FA)))   # 0x51FA -> 0x0203B768
 PY
 )"
 QUEUE=$(( 0x$(arm-none-eabi-nm build/character_mode.elf | awk '/ CharacterMode_QueueScriptCb1$/{print $1}') | 1 ))
-export QUEUE_CB1=$QUEUE PROMPT PICKER_OPEN VAR_SOLO VAR_SOLO_ADDR
+export QUEUE_CB1=$QUEUE EGGCOPY PROMPT PICKER_OPEN VAR_SOLO VAR_SOLO_ADDR
 fail=0; runs=0
 SCENE=$((0x08B4F000))   # test ROM copies only: the scene script in the Solo window's blank tail (high EWRAM is
                         # overwritten by a battle, so a script there resumes into garbage after its waitstate)
 one() {  # name checks env...
     local name=$1 n=$2; shift 2
+    [ -z "${ONLY:-}" ] || [ "$ONLY" = "$name" ] || return 0
     runs=$((runs+1)); local log=/tmp/ub_solo_$name.log rom=build/unbound-cm_solotest_$name.gba
     local hex
-    hex=$(env "$@" DUMP_SCRIPT=1 timeout 60 "$MGBA" --script tools/mgba_scripts/cm_solo_test.lua "$ROM" 2>&1 \
+    hex=$(env "$@" SCENE=$SCENE DUMP_SCRIPT=1 timeout 60 "$MGBA" --script tools/mgba_scripts/cm_solo_test.lua "$ROM" 2>&1 \
           | sed -n 's/.*SCENE_HEX \([0-9a-f]*\).*/\1/p' | head -1)
     python3 -I - "$ROM" "$rom" "$SCENE" "$hex" <<'PY' || { echo "[FAIL] $name (test ROM)"; fail=1; return; }
 import sys
@@ -65,5 +67,14 @@ one two_on    8 MODE=two SOLO_ON=1
 one two_alone 7 MODE=two SOLO_ON=1 ALONE=1
 one two_lose  8 MODE=two SOLO_ON=1 LOSE=1
 one two_off   5 MODE=two SOLO_ON=0
+# scripted egg (2026-12-08, user ruling: eggs go to the PC in Solo)
+one egg_on  1 MODE=gift EGG=1 SOLO_ON=1
+one egg_off 1 MODE=gift EGG=1 SOLO_ON=0
+# Daycare egg (2026-12-08): the Memcpy literal in GiveEggFromDaycare -> CM_SoloEggCopy, called through a test stub
+one eggcopy_on  1 MODE=eggcopy SOLO_ON=1
+one eggcopy_off 1 MODE=eggcopy SOLO_ON=0
+# in-game trade (2026-12-08): the received Pokemon is boxed
+one trade_on  2 MODE=trade SOLO_ON=1
+one trade_off 3 MODE=trade SOLO_ON=0
 echo "solo live: $runs runs, $([ $fail = 0 ] && echo 'all pass' || echo 'FAILURES')"
-[ $runs = 12 ] && [ $fail = 0 ]
+[ $runs = 18 ] && [ $fail = 0 ]

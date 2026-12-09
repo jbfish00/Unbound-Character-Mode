@@ -58,9 +58,31 @@ elseif MODE == "two" or MODE == "dbl" then
 elseif MODE == "catch" then
     on = ON and setvar(VAR_SOLO, 25) or ""
     s = give(25, 50) .. on .. string.char(0x44) .. u16(4) .. u16(10) .. wild(150, 50) .. string.char(0x02)
+elseif MODE == "trade" then
+    -- an in-game trade through the high-ROM shared subroutine 0x09E9459C (copyvar 8004<-8008, 8005<-800A; special FD / FE;
+    -- waitstate; special 0x1AF in the injected tail): party [Bulbasaur, Pidgey], trade 0 for slot 1. Solo on: the received
+    -- Pokemon is boxed and the party is [Bulbasaur]; off: it replaces Pidgey in slot 1.
+    on = ON and setvar(VAR_SOLO, 1) or ""
+    s = give(1, 5) .. give(16, 5) .. on .. setvar(0x8008, 0) .. setvar(0x800A, 1) ..
+        string.char(0x04) .. u32(0x09E9459C) .. string.char(0x02)
+elseif MODE == "eggcopy" then
+    -- the Daycare egg path: GiveEggFromDaycare's Memcpy(&gPlayerParty[5], &egg, 100) literal -> CM_SoloEggCopy. A scripted
+    -- callnative stub (in the scene page, after the script) makes that exact call with the Pidgey in slot 1 as the "egg":
+    -- Solo on: the copy is boxed and slot 5 stays empty; off: slot 5 gets it (the vanilla Memcpy).
+    on = ON and setvar(VAR_SOLO, 1) or ""
+    local stubAt = 0x40
+    local fn = tonumber(os.getenv("EGGCOPY"))
+    -- no BLX on the ARM7TDMI: bl to a `bx r3` thunk (push {r4,lr}; ldr r0/r1/r3; movs r2,#100; bl +2; pop {r4,pc}; bx r3)
+    local stub = u16(0xB510) .. u16(0x4804) .. u16(0x4904) .. u16(0x2264) .. u16(0x4B04) .. u16(0xF000) .. u16(0xF801) ..
+        u16(0xBD10) .. u16(0x4718) .. u16(0) .. u32(P + 5 * MON) .. u32(P + 1 * MON) .. u32(fn | 1)
+    s = give(1, 5) .. give(16, 5) .. on .. string.char(0x23) .. u32(tonumber(os.getenv("SCENE")) + stubAt + 1) ..
+        string.char(0x02)
+    assert(#s <= stubAt, "scene script grew into the stub")
+    s = s .. string.rep("\0", stubAt - #s) .. stub
 elseif MODE == "gift" then
     on = ON and setvar(VAR_SOLO, 1) or ""
-    s = give(1, 5) .. on .. give(16, 5) .. string.char(0x02)
+    -- EGG=1: the second gift is a scripted egg (giveegg, opcode 0x7A + species u16) instead of a Pidgey
+    s = give(1, 5) .. on .. (os.getenv("EGG") and (string.char(0x7A) .. u16(16)) or give(16, 5)) .. string.char(0x02)
 end
 
 if os.getenv("DUMP_SCRIPT") then
@@ -150,6 +172,12 @@ local function finish()
     elseif MODE == "catch" then
         H.assertEq("caught (party count)", #p, ON and 2 or 1)
         if ON then H.assertEq("Mewtwo merged into slot 1", p[2], 150) end
+    elseif MODE == "trade" then
+        H.assertEq("party count (the received Pokemon boxed with Solo on)", #p, ON and 1 or 2)
+        H.assertEq("slot 0 kept (Bulbasaur)", p[1], 1)
+        if not ON then H.assertTrue("trade replaced Pidgey", p[2] ~= 16 and p[2] ~= nil) end
+    elseif MODE == "eggcopy" then
+        H.assertEq("slot 5 (the Daycare egg's slot): empty with Solo on, the egg with Solo off", sp(5), ON and 0 or 16)
     elseif MODE == "gift" then
         H.assertEq("party count (the second gift boxed with Solo on)", #p, ON and 1 or 2)
     end
@@ -204,9 +232,11 @@ H.onFrame(function(f)
         if f == tEnd + 700 then shot("end"); finish() end
         return
     end
-    if MODE == "gift" then
-        if f > 60 and f < 900 and f % 40 == 0 then press(K.B, f + 1) end
-        if f == 1000 then finish() end
+    if MODE == "gift" or MODE == "trade" or MODE == "eggcopy" then
+        local tend = MODE == "trade" and 9000 or 1000
+        if f > 60 and f < tend - 100 and f % 40 == 0 then press(K.B, f + 1); press(K.A, f + 20) end
+        if SHOTS and f % 1000 == 500 then shot("f" .. f) end
+        if f == tend then finish() end
         return
     end
     if not bf then
