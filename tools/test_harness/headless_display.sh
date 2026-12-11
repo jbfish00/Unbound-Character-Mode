@@ -35,7 +35,9 @@ headless_display_start() {
     # 90-129: a wide range, and each candidate is checked for an existing
     # socket AND probed, so a stale server from a killed run is skipped rather
     # than collided with.
-    for n in $(seq 90 129); do
+    # HEADLESS_DISPLAY_RANGE (e.g. "90 91") pins the candidates when several agents share the box and each owns a
+    # display range (session_79 COMMON.md row table); default 90-129.
+    for n in ${HEADLESS_DISPLAY_RANGE:-$(seq 90 129)}; do
         sock="/tmp/.X11-unix/X$n"
         [ -e "$sock" ] && continue
         [ -e "/tmp/.X$n-lock" ] && continue
@@ -45,7 +47,7 @@ headless_display_start() {
         fi
     done
     if [ -z "$HEADLESS_DISPLAY" ]; then
-        echo "headless_display: no free X display in :90-:129 -- stale Xvfb servers?" >&2
+        echo "headless_display: no free X display in ${HEADLESS_DISPLAY_RANGE:-:90-:129} -- stale Xvfb servers?" >&2
         return 1
     fi
 

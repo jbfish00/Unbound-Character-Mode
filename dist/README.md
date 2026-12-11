@@ -62,7 +62,7 @@ game restricted to that character's canon Pokemon.
    `b4776b82a4c7915d0fadeaa27e013523f99dfd94`).
 2. Apply `unbound-character-mode.bps` to that ROM with Flips
    (https://github.com/Alcaro/Flips), or any BPS patcher.
-3. The result should have sha1 `7199ba387fbdd03b1f6a9385e2d7a8c57a18de0a`.
+3. The result should have sha1 `17f30da0d111c24632ec3e1522110655d2952e98`.
 
 ## Known limitations
 

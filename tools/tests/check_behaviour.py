@@ -22,7 +22,7 @@ GBA = 0x08000000
 CARDS = bpatch.load(ROOT / "tools" / "character_mode" / "behaviour_cards.json")
 HACK = CARDS["hack"]
 OUT = {"radicalred": ("radicalred_cm.gba", "radicalred_cm_nobeh.gba"), "unbound": ("unbound-cm.gba", "unbound-cm_nobeh.gba")}
-EXPECT = {"radicalred": 13, "unbound": 15}
+EXPECT = {"radicalred": 19, "unbound": 22}
 G_BATTLE_MOVE_DAMAGE = 0x02023D50
 
 
@@ -73,6 +73,7 @@ def ub_checks():
     c["High Jump Kick / Jump Kick (Gen I)"] = lambda r: crash_ok(r, 0x089684EA)
     c["Intimidate (Gen VII)"] = lambda r: u32(r, 0x089A96C8) == 0x47702000
     round2(c, "unbound")
+    round3(c, "unbound")
     return c
 
 
@@ -110,6 +111,7 @@ def rr_checks():
     c["Gale Wings (Gen VI)"] = lambda r: u16(r, 0x0906F084) == 0x429A and u16(r, 0x0906F086) == 0x46C0 \
         and u16(r, 0x0906F122) == 0x4287 and u16(r, 0x0906F124) == 0x46C0
     round2(c, "radicalred")
+    round3(c, "radicalred")
     return c
 
 
@@ -138,6 +140,66 @@ def round2(c, h):
     c["Disguise (Gen VII)"] = lambda r: (u16(r, a["dis"]) & 0xF8FF) == 0x2014 and u16(r, a["dis"] + 2) in (0x2000, 0x2300)
 
 
+# ---------------------------------------------------------------- round 3 (both, 2026-12-09) ----------------------
+RANDOM = 0x08044EC9
+R3 = {"unbound": dict(dis=0x089EF316, enc=0x089EF466, tau=0x089F1368, sw=(0x08969E18, 0x08969DDF), sun=(0x089F0BF4, 0x089F0BCE),
+                      maxhp=0x089BF6B9, flail=(0x089D1278, (0x089D129A, 0x089D12A2, 0x089D12AA, 0x089D12B0)),
+                      moody=(0x089A7106, 0x089A7124, 0x089A7154, 0x089A7172, 0x089A71B0)),
+      "radicalred": dict(dis=0x090A18A4, enc=0x090A196E, tau=0x090A38F8, sw=(0x09005F2B, 0x09005EF2), sun=(0x090A3182, 0x090A315C),
+                         maxhp=0x090739F9, flail=(0x09084DD2, (0x09084DF2, 0x09084DF8, 0x09084DFC, 0x09084E00)), moody=None)}
+
+
+def bl_target(r, a):
+    h1, h2 = u16(r, a), u16(r, a + 2)
+    if (h1 & 0xF800) != 0xF000 or (h2 & 0xF800) != 0xF800:
+        return None
+    off = ((h1 & 0x7FF) << 12) | ((h2 & 0x7FF) << 1)
+    if off & 0x400000:
+        off -= 0x800000
+    return a + 4 + off
+
+
+def ldr_lit(r, a):
+    h = u16(r, a)
+    if (h & 0xF800) != 0x4800:
+        return None
+    return u32(r, ((a + 4) & ~3) + (h & 0xFF) * 4)
+
+
+def timer_ok(r, site, n, lo, store):
+    """site is `bl H`; H calls Random (its literal), scales to 0..n-1 (movs r1,#n; muls; lsrs #16), adds lo, packs both
+    nibbles, and either stores [r3,#3] or (Encore) leaves the byte in r3 for the caller's own strb."""
+    h = bl_target(r, site)
+    if h is None or not (GBA <= h < GBA + len(r)):
+        return False
+    body = [u16(r, h + 2 * k) for k in range(14)]
+    return ldr_lit(r, h + 2) == RANDOM and 0x2100 | n in body and 0x3000 | lo in body and 0x0C00 in body \
+        and (0x70DA in body if store else 0x3405 in body)
+
+
+def round3(c, h):
+    a = R3[h]
+    c["Disable (Gen IV)"] = lambda r: timer_ok(r, a["dis"], 4, 4, True)
+    c["Encore (Gen IV)"] = lambda r: timer_ok(r, a["enc"], 5, 4, False) and u16(r, a["enc"] + 8) == 0x718B
+    c["Taunt (Gen IV)"] = lambda r: timer_ok(r, a["tau"], 3, 4, True)
+    # Swallow's last goto lands on StockpileWearOff (callasm RemoveStockpileBoosts), not on the stat-lowering compare
+    c["Swallow (Gen III)"] = lambda r: u8(r, a["sw"][0]) == 0x28 and u32(r, a["sw"][0] + 1) == a["sw"][1] \
+        and u8(r, a["sw"][1]) == 0xF8
+
+    def sun(r):
+        s = bl_target(r, a["sun"][0])
+        return s is not None and u16(r, s) == 0x7830 and ldr_lit(r, s + 2) == a["maxhp"] and ldr_lit(r, s + 8) == a["sun"][1] | 1
+    c["Moonlight / Morning Sun / Synthesis (Gen II)"] = sun
+
+    def flail(r):
+        mul, cmps = a["flail"]
+        return u16(r, mul) == 0x2240 and [u16(r, x) & 0xFF for x in cmps] == [5, 12, 21, 42] \
+            and all(u16(r, x) & 0xFF00 == 0x2800 for x in cmps)
+    c["Flail / Reversal (Gen IV)"] = flail
+    if a["moody"]:
+        c["Moody (Gen V-VII)"] = lambda r: all(u16(r, x) == 0x2108 for x in a["moody"])
+
+
 def crash_ok(r, site):
     """HighJumpKickMiss: `goto S` where S = setword gBattleMoveDamage 1; goto site+5 (graphicalhpupdate attacker)."""
     if u8(r, site) != 0x28:
@@ -152,15 +214,26 @@ def crash_ok(r, site):
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     ship_n, ctl_n = OUT[HACK]
-    if not a and HACK == "unbound" and (ROOT / "build" / "solo_report.json").exists() and (ROOT / "build" / "unbound-cm_nosolo.gba").exists():
-        ship_n = "unbound-cm_nosolo.gba"     # Solo Mode is the newest tier; check_solo.py pins shipping vs this build
+    nosolo = {"radicalred": "radicalred_cm_nosolo.gba", "unbound": "unbound-cm_nosolo.gba"}[HACK]
+    if not a and (ROOT / "build" / "solo_report.json").exists() and (ROOT / "build" / nosolo).exists():
+        ship_n = nosolo     # Solo Mode is the newest tier; check_solo.py pins shipping vs this build
     shipped = bytearray(Path(a[0] if a else ROOT / "build" / ship_n).read_bytes())
+    r3 = dict(CARDS, edits=[e for e in CARDS["edits"] if e.get("round") == 3])
+    fails = []
+    if not a and ship_n == nosolo:
+        # round 3 (2026-12-10) is newer than Solo: the CM_NO_SOLO build drops it. Check it as shipping vs CM_NO_BEH3 (the
+        # previous release): the two differ in exactly the round-3 bytes. Then put round 3 on the Solo-off view.
+        full = (ROOT / "build" / OUT[HACK][0]).read_bytes()
+        nb3 = (ROOT / "build" / OUT[HACK][0].replace(".gba", "_nobeh3.gba")).read_bytes()
+        bad3 = bpatch.verify(full, nb3, r3)
+        print(("PASS" if not bad3 else "FAIL"), "round 3: shipping vs CM_NO_BEH3 differ in exactly its %d edits" % len(r3["edits"]))
+        fails += bad3[:5]
+        bpatch.apply(shipped, r3)
     sys.path.insert(0, str(ROOT.parent / "cfru-kit" / "tools"))   # Pokemon Legacy (2026-11-28): check the Legacy-off view
     import cfru_legacy
     shipped = cfru_legacy.legacy_off_view(shipped, HACK, ROOT)
     control = bytearray(Path(a[1] if len(a) > 1 else ROOT / "build" / ctl_n).read_bytes())
     checks = ub_checks() if HACK == "unbound" else rr_checks()
-    fails = []
     bad = bpatch.verify(shipped, control, CARDS)
     print(("PASS" if not bad else "FAIL"), "bpatch.verify: %d edits, shipped vs control" % len(CARDS["edits"]))
     fails += bad[:5]

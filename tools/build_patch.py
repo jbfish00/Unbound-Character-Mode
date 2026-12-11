@@ -1532,7 +1532,10 @@ def main():
         return
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import bpatch
-    _bc = bpatch.apply(rom, bpatch.load(os.path.join(ROOT, "tools", "character_mode", "behaviour_cards.json")))
+    _cards = bpatch.load(os.path.join(ROOT, "tools", "character_mode", "behaviour_cards.json"))
+    if BEH3_OFF:    # round 3 (2026-12-10, cfru-kit leftovers) left out: CM_NO_BEH3 -> unbound-cm_nobeh3.gba = the previous release
+        _cards = dict(_cards, edits=[e for e in _cards["edits"] if e.get("round") != 3])
+    _bc = bpatch.apply(rom, _cards)
     print(f"behaviour cards: {sum(_bc.values())} edits, {len(_bc)} cards")
 
     # Pokemon Legacy balance pass (2026-11-28): ../cfru-kit/tools/cfru_legacy.py, rows tools/character_mode/legacy_changes.json
@@ -1607,6 +1610,13 @@ def main():
         SOLO_TRADE_TAIL = (addr(off_trade_tails), len(trade_blob))
         solo_mode(rom, syms, addr(off_optin))
 
+    if os.environ.get("CM_NO_BEH3") == "1":
+        out = os.path.join(BUILD, "unbound-cm_nobeh3.gba")
+        with open(out, "wb") as f:
+            f.write(rom)
+        print(f"wrote {out} sha1 {sha1(rom)} (CM_NO_BEH3 control)")
+        return
+
     # 8. outputs
     out = os.path.join(BUILD, "unbound-cm.gba")
     with open(out, "wb") as f:
@@ -1639,7 +1649,7 @@ def main():
 # below the crit stub (0x08B462D0..0x08B4FC00 is 0xFF in base and build; asserted blank before the write). In BL reach of
 # the catch-odds site (0x089C8D58). Applied LAST, as the newest tier: CM_NO_SOLO=1 writes build/unbound-cm_nosolo.gba
 # = the previous release byte for byte, and every older control (which returns earlier) leaves Solo out too.
-SOLO_ADDR, SOLO_DATA_ADDR, SOLO_END = 0x08B47000, 0x08B48400, 0x08B4FC00
+SOLO_ADDR, SOLO_DATA_ADDR, SOLO_END = 0x08B47000, 0x08B48400, 0x08B4E800  # END lowered 2026-12-09 (was 0x08B4FC00): behaviour cards round 3 code at 0x08B4E800
 SOLO_VARS = (0x51E2, 0x51E5, 0x51E9)    # species, battle-copy pointer hi / lo. No setvar / addvar / subvar / copyvar /
                                         # compare operand and no u32 literal in the base ROM (2026-12-05 scan: the one byte
                                         # match each is inside graphics). NOT 0x51F8 / 0x51F9: the live harness's script-queue
@@ -1663,6 +1673,11 @@ SOLO_TRADE_TAIL = (0, 0)               # (address, length) of the trade tails bl
 SOLO_OPTIN_NO = bytes.fromhex("2af818" "16fc510000")   # the opt-in's No branch: clearflag 0x18F8; setvar 0x51FC, 0
 SOLO_ON = os.environ.get("CM_NO_SOLO") != "1" and not any(os.environ.get(v) == "1" for v in (
     "CM_NO_BEHAVIOUR", "CM_NO_LEGACY", "CM_NO_COMPAT", "CM_NO_LEGACY_FORMS", "CM_NO_LEGACY_EFFECTS", "CM_NO_MOVEBEST",
+    "CM_NO_CRITPLUS2"))
+# Behaviour cards round 3 (2026-12-10; edits tagged "round": 3) is the newest tier: CM_NO_BEH3=1 drops only it (control =
+# the previous release) and every older tier's control drops it too, so each still equals its own previous release.
+BEH3_OFF = any(os.environ.get(v) == "1" for v in (
+    "CM_NO_BEH3", "CM_NO_SOLO", "CM_NO_LEGACY", "CM_NO_COMPAT", "CM_NO_LEGACY_FORMS", "CM_NO_LEGACY_EFFECTS", "CM_NO_MOVEBEST",
     "CM_NO_CRITPLUS2"))
 SOLO_OLD_EVO = os.environ.get("CM_SOLO_OLD_EVO") == "1"   # negative control: no gLeveledUpInBattle remap
 SOLO_OLD_TWO = os.environ.get("CM_SOLO_OLD_TWO") == "1"   # control: the shipped two-opponent early return (whole party)

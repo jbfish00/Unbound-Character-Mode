@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ROM_IN = ROOT / "rom" / "Pokemon Unbound (v2.1.1.1).gba"
 EXPECT_CHECKS = 14
-SOLO_ADDR, SOLO_DATA, SOLO_END = 0x08B47000, 0x08B48400, 0x08B4FC00
+SOLO_ADDR, SOLO_DATA, SOLO_END = 0x08B47000, 0x08B48400, 0x08B4E800
 TRAMP, TRAMP_DEAD = 0x08002C0C, bytes.fromhex("03e00000380a0003")
 RESET_BL, RESET_HEAP = 0x0800FD9E, 0x0804C0A4
 FINISH_POOLS, FREE_RESET = (0x08966CD4, 0x0882F6A4, 0x088B6030), 0x08015A31   # Unbound's three end-of-battle tails
@@ -192,7 +192,7 @@ def checks(rom, orig, rep, cs):
     ok("state vars: VAR_SOLO 0x51E2 + copy pointer 0x51E5 / 0x51E9 in the defines and as literals in the code",
        (df["VAR_SOLO"], df["VAR_SOLO_HI"], df["VAR_SOLO_LO"]) == VARS
        and all(lit(v) in bytes(rom[o(SOLO_ADDR):o(SOLO_ADDR) + rep["code_bytes"]]) for v in VARS))
-    ok("the Solo window holds only the code + data (the rest of 0x08B47000..0x08B4FC00 still blank)",
+    ok("the Solo window holds only the code + data (the rest of 0x08B47000..0x08B4E800 still blank)",
        all(x == 0xFF for x in rom[o(SOLO_ADDR) + rep["code_bytes"]:o(SOLO_DATA)])
        and all(x == 0xFF for x in rom[o(SOLO_DATA) + rep["data_bytes"]:o(SOLO_END)]))
     ns = ROOT / "build" / "unbound-cm_nosolo.gba"
@@ -202,6 +202,12 @@ def checks(rom, orig, rep, cs):
                    (o(SPECIAL), o(SPECIAL) + 4), (o(FIRST_TURN_POOL), o(FIRST_TURN_POOL) + 4),
                    (o(EGG_POOL), o(EGG_POOL) + 4), (o(SWEEP_SPECIAL), o(SWEEP_SPECIAL) + 4)] + [(o(fp), o(fp) + 4) for fp in FINISH_POOLS] + [ (o(GMTP_WORD), o(GMTP_WORD) + 4),
                    (o(ODDS_BL), o(ODDS_BL) + 4)] + ([(o(no), o(no) + 8)] if no else [])
+        # behaviour cards round 3 (2026-12-10) is newer than Solo: CM_NO_SOLO drops it (check_behaviour pins its edits as
+        # shipping vs CM_NO_BEH3)
+        import json as _j
+        for _e in _j.loads((ROOT / "tools" / "character_mode" / "behaviour_cards.json").read_text())["edits"]:
+            if _e.get("round") == 3:
+                allowed.append((o(int(_e["addr"], 16)), o(int(_e["addr"], 16)) + len(_e["to"]) // 2))
         stray = [i for i in range(len(c)) if c[i] != rom[i] and not any(x <= i < y for x, y in allowed)][:5]
         ok("the shipping ROM differs from the CM_NO_SOLO build only in Solo's bytes (window, trampoline, 2 BLs, pool word, "
            "special, gift trampoline word, the opt-in's No branch)", not stray and len(c) == len(rom))

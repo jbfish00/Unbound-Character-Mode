@@ -163,6 +163,177 @@
    "from": "c008",
    "to": "0020",
    "why": "breaking the disguise costs 0 HP (HP/8 -> 0)"
+  },
+  {
+   "card": "Disable (Gen IV)",
+   "kind": "blob",
+   "addr": "0x08b4e800",
+   "from": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "to": "0bb5064800f009f804214843000c0430020102430bbcda7000bd0047c94e0408",
+   "why": "Disable lasts 4-7 turns (Random)",
+   "round": 3
+  },
+  {
+   "card": "Disable (Gen IV)",
+   "kind": "hook",
+   "addr": "0x089ef316",
+   "from": "4422da70",
+   "to": "5ff173fa",
+   "why": "disableTimer1/2 = 4 -> bl the 4-7 helper",
+   "round": 3
+  },
+  {
+   "card": "Encore (Gen IV)",
+   "kind": "blob",
+   "addr": "0x08b4e820",
+   "from": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "to": "07b5064800f009f805214843000c04300301034307bc053400bd0047c94e0408",
+   "why": "Encore lasts 4-8 turns (Random)",
+   "round": 3
+  },
+  {
+   "card": "Encore (Gen IV)",
+   "kind": "hook",
+   "addr": "0x089ef466",
+   "from": "33230534",
+   "to": "5ff1dbf9",
+   "why": "encoreTimer 3 -> bl the 4-8 helper (it also does the adds r4,#5)",
+   "round": 3
+  },
+  {
+   "card": "Taunt (Gen IV)",
+   "kind": "blob",
+   "addr": "0x08b4e840",
+   "from": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "to": "0bb5064800f009f803214843000c0430020102430bbcda7000bd0047c94e0408",
+   "why": "Taunt lasts 3-5 turns (timer 4-6, Random)",
+   "round": 3
+  },
+  {
+   "card": "Taunt (Gen IV)",
+   "kind": "hook",
+   "addr": "0x089f1368",
+   "from": "4422da70",
+   "to": "5df16afa",
+   "why": "tauntTimer 4 -> bl the 4-6 helper",
+   "round": 3
+  },
+  {
+   "card": "Swallow (Gen III)",
+   "kind": "script",
+   "addr": "0x08969e19",
+   "from": "7b9d9608",
+   "to": "df9d9608",
+   "why": "Swallow keeps the Stockpile boosts: goto StockpileWearOff",
+   "round": 3
+  },
+  {
+   "card": "Moody (Gen V-VII)",
+   "kind": "imm",
+   "addr": "0x089a7106",
+   "from": "0621",
+   "to": "0821",
+   "why": "stat pick 1..7 (accuracy, evasion included)",
+   "round": 3
+  },
+  {
+   "card": "Moody (Gen V-VII)",
+   "kind": "imm",
+   "addr": "0x089a7124",
+   "from": "0621",
+   "to": "0821",
+   "why": "stat pick 1..7 (accuracy, evasion included)",
+   "round": 3
+  },
+  {
+   "card": "Moody (Gen V-VII)",
+   "kind": "imm",
+   "addr": "0x089a7154",
+   "from": "0621",
+   "to": "0821",
+   "why": "stat pick 1..7 (accuracy, evasion included)",
+   "round": 3
+  },
+  {
+   "card": "Moody (Gen V-VII)",
+   "kind": "imm",
+   "addr": "0x089a7172",
+   "from": "0621",
+   "to": "0821",
+   "why": "stat pick 1..7 (accuracy, evasion included)",
+   "round": 3
+  },
+  {
+   "card": "Moody (Gen V-VII)",
+   "kind": "imm",
+   "addr": "0x089a71b0",
+   "from": "0621",
+   "to": "0821",
+   "why": "stat pick 1..7 (accuracy, evasion included)",
+   "round": 3
+  },
+  {
+   "card": "Moonlight / Morning Sun / Synthesis (Gen II)",
+   "kind": "blob",
+   "addr": "0x08b4e860",
+   "from": "ffffffffffffffffffffffffffffffffffffffff",
+   "to": "3078024900f001f801490847b9f69b08cf0b9f08",
+   "why": "sun: heal = GetBaseMaxHP (all HP)",
+   "round": 3
+  },
+  {
+   "card": "Moonlight / Morning Sun / Synthesis (Gen II)",
+   "kind": "hook",
+   "addr": "0x089f0bf4",
+   "from": "3078e4e7",
+   "to": "5df134fe",
+   "why": "sun arm -> full-HP stub",
+   "round": 3
+  },
+  {
+   "card": "Flail / Reversal (Gen IV)",
+   "kind": "imm",
+   "addr": "0x089d1278",
+   "from": "3022",
+   "to": "4022",
+   "why": "48 -> 64",
+   "round": 3
+  },
+  {
+   "card": "Flail / Reversal (Gen IV)",
+   "kind": "imm",
+   "addr": "0x089d129a",
+   "from": "0428",
+   "to": "0528",
+   "why": "band <= 4 -> <= 5",
+   "round": 3
+  },
+  {
+   "card": "Flail / Reversal (Gen IV)",
+   "kind": "imm",
+   "addr": "0x089d12a2",
+   "from": "0928",
+   "to": "0c28",
+   "why": "band <= 9 -> <= 12",
+   "round": 3
+  },
+  {
+   "card": "Flail / Reversal (Gen IV)",
+   "kind": "imm",
+   "addr": "0x089d12aa",
+   "from": "1028",
+   "to": "1528",
+   "why": "band <= 16 -> <= 21",
+   "round": 3
+  },
+  {
+   "card": "Flail / Reversal (Gen IV)",
+   "kind": "imm",
+   "addr": "0x089d12b0",
+   "from": "2028",
+   "to": "2a28",
+   "why": "band <= 32 -> <= 42",
+   "round": 3
   }
  ]
 }

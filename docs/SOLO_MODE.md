@@ -71,7 +71,10 @@ with no family member (the trade).
 | 1-vs-2 | a two-opponent double with one family member: `CM_SoloResetHeap` adds a fainted clone in slot 1 (outside the slot map). FireRed's `SetBattlePartyIds` finds no second living mon and leaves the player's second battler on slot 0 (the same Pokémon twice), so TryDoEventsBeforeFirstTurn's pool word (0x08013860, was CFRU's BattleBeginFirstTurn 0x089BB82D) -> `CM_SoloBeginFirstTurn`: once, after the intro, it moves that battler onto the clone, sets its HP to 0 and its `gAbsentBattlerFlags` bit, and hides its healthbox and sprite (the state the engine reaches itself when a partner faints with nothing left to send), then calls CFRU's routine |
 
 Controls: `CM_NO_SOLO=1` builds `build/unbound-cm_nosolo.gba`, the previous release byte for byte (`30a7b175`). Solo is
-the newest tier: every older control returns before it. `CM_SOLO_OLD_EVO=1` drops the level-up remap. `CM_SOLO_OLD_TWO=1`
+the newest tier: every older control returns before it. Behaviour cards round 3 (2026-12-11; edits tagged `"round": 3`
+in `tools/character_mode/behaviour_cards.json`, code in 0x08B4E800-0x08B4F000, so the Solo window now ends at 0x08B4E800) is
+newer than Solo: `CM_NO_BEH3=1` builds `build/unbound-cm_nobeh3.gba` (= the Solo release `7199ba38`), `CM_NO_SOLO` drops
+round 3 too, `check_solo.py` allows its bytes, and `check_behaviour.py` pins them as shipping vs `CM_NO_BEH3`. `CM_SOLO_OLD_EVO=1` drops the level-up remap. `CM_SOLO_OLD_TWO=1`
 puts back the old two-opponent early return (whole party).
 
 ## Verified
