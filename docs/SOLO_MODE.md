@@ -74,7 +74,7 @@ Controls: `CM_NO_SOLO=1` builds `build/unbound-cm_nosolo.gba`, the previous rele
 the newest tier: every older control returns before it. Behaviour cards round 3 (2026-12-11; edits tagged `"round": 3`
 in `tools/character_mode/behaviour_cards.json`, code in 0x08B4E800-0x08B4F000, so the Solo window now ends at 0x08B4E800) is
 newer than Solo: `CM_NO_BEH3=1` builds `build/unbound-cm_nobeh3.gba` (= the Solo release `7199ba38`), `CM_NO_SOLO` drops
-round 3 too, `check_solo.py` allows its bytes, and `check_behaviour.py` pins them as shipping vs `CM_NO_BEH3`. `CM_SOLO_OLD_EVO=1` drops the level-up remap. `CM_SOLO_OLD_TWO=1`
+round 3 too, `check_solo.py` allows its bytes, and `check_behaviour.py` pins them as shipping vs `CM_NO_BEH3`. Round 4 (2026-12-11; `"round": 4`: Sticky Hold, Anger Point, Explosion / Self-Destruct, stubs at 0x08B4E874-0x08B4E8AA) is the newest tier: `CM_NO_BEH4=1` builds `build/unbound-cm_nobeh4.gba` (= the round-3 release `17f30da0`), every older control drops it too, and `check_behaviour.py` pins it as shipping vs `CM_NO_BEH4`. `CM_SOLO_OLD_EVO=1` drops the level-up remap. `CM_SOLO_OLD_TWO=1`
 puts back the old two-opponent early return (whole party).
 
 ## Verified
