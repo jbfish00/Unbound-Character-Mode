@@ -1535,6 +1535,8 @@ def main():
     _cards = bpatch.load(os.path.join(ROOT, "tools", "character_mode", "behaviour_cards.json"))
     if BEH3_OFF:    # round 3 (2026-12-10, cfru-kit leftovers) left out: CM_NO_BEH3 -> unbound-cm_nobeh3.gba = the previous release
         _cards = dict(_cards, edits=[e for e in _cards["edits"] if e.get("round") != 3])
+    if BEH4_OFF:    # round 4 (2026-12-11) left out: CM_NO_BEH4 -> unbound-cm_nobeh4.gba = the previous release
+        _cards = dict(_cards, edits=[e for e in _cards["edits"] if e.get("round") != 4])
     _bc = bpatch.apply(rom, _cards)
     print(f"behaviour cards: {sum(_bc.values())} edits, {len(_bc)} cards")
 
@@ -1616,6 +1618,12 @@ def main():
             f.write(rom)
         print(f"wrote {out} sha1 {sha1(rom)} (CM_NO_BEH3 control)")
         return
+    if os.environ.get("CM_NO_BEH4") == "1":
+        out = os.path.join(BUILD, "unbound-cm_nobeh4.gba")
+        with open(out, "wb") as f:
+            f.write(rom)
+        print(f"wrote {out} sha1 {sha1(rom)} (CM_NO_BEH4 control)")
+        return
 
     # 8. outputs
     out = os.path.join(BUILD, "unbound-cm.gba")
@@ -1679,6 +1687,9 @@ SOLO_ON = os.environ.get("CM_NO_SOLO") != "1" and not any(os.environ.get(v) == "
 BEH3_OFF = any(os.environ.get(v) == "1" for v in (
     "CM_NO_BEH3", "CM_NO_SOLO", "CM_NO_LEGACY", "CM_NO_COMPAT", "CM_NO_LEGACY_FORMS", "CM_NO_LEGACY_EFFECTS", "CM_NO_MOVEBEST",
     "CM_NO_CRITPLUS2"))
+# Behaviour cards round 4 (2026-12-11: Sticky Hold, Anger Point, Explosion / Self-Destruct; "round": 4) is now the newest
+# tier: CM_NO_BEH4=1 drops only it (control = the round-3 release); every older control (BEH3_OFF) drops it too.
+BEH4_OFF = os.environ.get("CM_NO_BEH4") == "1" or BEH3_OFF
 SOLO_OLD_EVO = os.environ.get("CM_SOLO_OLD_EVO") == "1"   # negative control: no gLeveledUpInBattle remap
 SOLO_OLD_TWO = os.environ.get("CM_SOLO_OLD_TWO") == "1"   # control: the shipped two-opponent early return (whole party)
 

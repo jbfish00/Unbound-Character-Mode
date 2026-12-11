@@ -206,7 +206,7 @@ def checks(rom, orig, rep, cs):
         # shipping vs CM_NO_BEH3)
         import json as _j
         for _e in _j.loads((ROOT / "tools" / "character_mode" / "behaviour_cards.json").read_text())["edits"]:
-            if _e.get("round") == 3:
+            if _e.get("round") in (3, 4):   # round 4 (2026-12-11) too
                 allowed.append((o(int(_e["addr"], 16)), o(int(_e["addr"], 16)) + len(_e["to"]) // 2))
         stray = [i for i in range(len(c)) if c[i] != rom[i] and not any(x <= i < y for x, y in allowed)][:5]
         ok("the shipping ROM differs from the CM_NO_SOLO build only in Solo's bytes (window, trampoline, 2 BLs, pool word, "

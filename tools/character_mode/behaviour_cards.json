@@ -334,6 +334,60 @@
    "to": "2a28",
    "why": "band <= 32 -> <= 42",
    "round": 3
+  },
+  {
+   "card": "Sticky Hold (Gen III-IV)",
+   "kind": "inplace",
+   "addr": "0x08a0a846",
+   "from": "a1d1",
+   "to": "a1e7",
+   "why": "arm 1: hp test -> always fail (item kept)",
+   "round": 4
+  },
+  {
+   "card": "Sticky Hold (Gen III-IV)",
+   "kind": "inplace",
+   "addr": "0x08a0a918",
+   "from": "00d0",
+   "to": "c046",
+   "why": "arm 2: hp test gone (falls to the fail branch)",
+   "round": 4
+  },
+  {
+   "card": "Anger Point (Gen IV)",
+   "kind": "blob",
+   "addr": "0x08b4e874",
+   "from": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "to": "0448582179434018006dc00101d4024800477047e43b0202a1589a08",
+   "why": "no damage taken: carry on if status2 & STATUS2_SUBSTITUTE, else the arm's break",
+   "round": 4
+  },
+  {
+   "card": "Anger Point (Gen IV)",
+   "kind": "hook",
+   "addr": "0x089a84c0",
+   "from": "fdf7eef9",
+   "to": "a6f1d8f9",
+   "why": "TOOK_DAMAGE fail -> substitute check",
+   "round": 4
+  },
+  {
+   "card": "Explosion / Self-Destruct (Gen IV)",
+   "kind": "blob",
+   "addr": "0x08b4e890",
+   "from": "ffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "to": "049b782b01d0992b04d1079b5b0800d101230793637c8d2b7047",
+   "why": "Defense / 2 (min 1) for Self-Destruct / Explosion, then the replaced compare (flags kept for the beq)",
+   "round": 4
+  },
+  {
+   "card": "Explosion / Self-Destruct (Gen IV)",
+   "kind": "hook",
+   "addr": "0x089d21ba",
+   "from": "637c8d2b",
+   "to": "7cf169fb",
+   "why": "join -> Defense-halving stub",
+   "round": 4
   }
  ]
 }

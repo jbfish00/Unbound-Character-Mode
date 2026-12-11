@@ -22,7 +22,7 @@ GBA = 0x08000000
 CARDS = bpatch.load(ROOT / "tools" / "character_mode" / "behaviour_cards.json")
 HACK = CARDS["hack"]
 OUT = {"radicalred": ("radicalred_cm.gba", "radicalred_cm_nobeh.gba"), "unbound": ("unbound-cm.gba", "unbound-cm_nobeh.gba")}
-EXPECT = {"radicalred": 19, "unbound": 22}
+EXPECT = {"radicalred": 21, "unbound": 25}
 G_BATTLE_MOVE_DAMAGE = 0x02023D50
 
 
@@ -74,6 +74,7 @@ def ub_checks():
     c["Intimidate (Gen VII)"] = lambda r: u32(r, 0x089A96C8) == 0x47702000
     round2(c, "unbound")
     round3(c, "unbound")
+    round4(c, "unbound")
     return c
 
 
@@ -112,6 +113,7 @@ def rr_checks():
         and u16(r, 0x0906F122) == 0x4287 and u16(r, 0x0906F124) == 0x46C0
     round2(c, "radicalred")
     round3(c, "radicalred")
+    round4(c, "radicalred")
     return c
 
 
@@ -200,6 +202,45 @@ def round3(c, h):
         c["Moody (Gen V-VII)"] = lambda r: all(u16(r, x) == 0x2108 for x in a["moody"])
 
 
+# ---------------------------------------------------------------- round 4 (both, 2026-12-11, Server Admin) ------------
+# Natives (no edit, read 2026-12-11): Rapid Spin +1 Speed (rapidspinfree else-arm sets MOVE_EFFECT 0x51), Teleport (trainer
+# battle -> switch), Healing Wish / Lunar Dance (switch-in tests hp != maxHP || status1 before using the wish), and in
+# Radical Red Explosion / Self-Destruct (OLD_EXPLOSION_BOOST: 0x09085DAC halves Defense for moves 120 / 153).
+R4 = {"unbound": dict(sh=(0x08A0A846, 0x08A0A78C, 0x08A0A918), ap=(0x089A84C0, 0x089A58A0, 7), ex=0x089D21BA),
+      "radicalred": dict(sh=(0x090BD0FE, 0x090BD06A, 0x090BD1B4), ap=(0x0905E8C2, 0x0905BFAC, 6), ex=None)}
+
+
+def round4(c, h):
+    a = R4[h]
+    # SetMoveEffect item-steal arms: arm 1's `bne fail` after the hp test is an unconditional b to the fail label; arm 2's
+    # `beq ok` after the hp test is a nop (falls into `b fail`) -> a fainted Sticky Hold holder keeps its item (Gen III-IV)
+    c["Sticky Hold (Gen III-IV)"] = lambda r: (u16(r, a["sh"][0]) & 0xF800) == 0xE000 and b_target(r, a["sh"][0]) == a["sh"][1] \
+        and u16(r, a["sh"][2]) == 0x46C0 and u16(r, a["sh"][2] - 2) == 0x2B00 and u16(r, a["sh"][2] + 2) & 0xF800 == 0xE000
+
+    def anger(r):
+        # ON-HIT arm: the TOOK_DAMAGE fail is `bl S`, S = gBattleMons[bank].status2 & STATUS2_SUBSTITUTE ? return : break
+        site, brk, bank = a["ap"]
+        s = bl_target(r, site)
+        if s is None or not (GBA <= s < GBA + len(r)):
+            return False
+        body = [u16(r, s + 2 * k) for k in range(10)]
+        return ldr_lit(r, s) == 0x02023BE4 and body[1] == 0x2158 and body[2] == (0x4340 | bank << 3 | 1) \
+            and 0x6D00 in body and 0x01C0 in body and any(ldr_lit(r, s + 2 * k) == brk | 1 for k in range(10)) \
+            and 0x4700 in body and 0x4770 in body
+    c["Anger Point (Gen IV)"] = anger
+    if a["ex"]:
+        def explosion(r):
+            # CalculateBaseDamage join after the weather boosts: `bl S`; S halves Defense [sp,#28] (min 1) for moves 120 / 153,
+            # then redoes the replaced `ldrb r3,[r4,#17]; cmp r3,#141` and returns with the flags for the caller's beq
+            s = bl_target(r, a["ex"])
+            if s is None or not (GBA <= s < GBA + len(r)):
+                return False
+            body = [u16(r, s + 2 * k) for k in range(13)]
+            return body[0] == 0x9B04 and body[1] == 0x2B78 and body[3] == 0x2B99 and body[5] == 0x9B07 and body[6] == 0x085B \
+                and body[9] == 0x9307 and body[10:13] == [0x7C63, 0x2B8D, 0x4770] and u16(r, a["ex"] + 4) == 0xD029
+        c["Explosion / Self-Destruct (Gen IV)"] = explosion
+
+
 def crash_ok(r, site):
     """HighJumpKickMiss: `goto S` where S = setword gBattleMoveDamage 1; goto site+5 (graphicalhpupdate attacker)."""
     if u8(r, site) != 0x28:
@@ -218,7 +259,8 @@ def main():
     if not a and (ROOT / "build" / "solo_report.json").exists() and (ROOT / "build" / nosolo).exists():
         ship_n = nosolo     # Solo Mode is the newest tier; check_solo.py pins shipping vs this build
     shipped = bytearray(Path(a[0] if a else ROOT / "build" / ship_n).read_bytes())
-    r3 = dict(CARDS, edits=[e for e in CARDS["edits"] if e.get("round") == 3])
+    r3 = dict(CARDS, edits=[e for e in CARDS["edits"] if e.get("round") in (3, 4)])   # rounds 3 + 4 are newer than Solo
+    r4 = dict(CARDS, edits=[e for e in CARDS["edits"] if e.get("round") == 4])
     fails = []
     if not a and ship_n == nosolo:
         # round 3 (2026-12-10) is newer than Solo: the CM_NO_SOLO build drops it. Check it as shipping vs CM_NO_BEH3 (the
@@ -226,8 +268,15 @@ def main():
         full = (ROOT / "build" / OUT[HACK][0]).read_bytes()
         nb3 = (ROOT / "build" / OUT[HACK][0].replace(".gba", "_nobeh3.gba")).read_bytes()
         bad3 = bpatch.verify(full, nb3, r3)
-        print(("PASS" if not bad3 else "FAIL"), "round 3: shipping vs CM_NO_BEH3 differ in exactly its %d edits" % len(r3["edits"]))
+        print(("PASS" if not bad3 else "FAIL"), "rounds 3+4: shipping vs CM_NO_BEH3 differ in exactly their %d edits" % len(r3["edits"]))
         fails += bad3[:5]
+        # round 4 (2026-12-11): shipping vs CM_NO_BEH4 (the round-3 release) differ in exactly the round-4 edits
+        nb4 = (ROOT / "build" / OUT[HACK][0].replace(".gba", "_nobeh4.gba")).read_bytes()
+        bad4 = bpatch.verify(full, nb4, r4)
+        print(("PASS" if not bad4 else "FAIL"), "round 4: shipping vs CM_NO_BEH4 differ in exactly its %d edits" % len(r4["edits"]))
+        fails += bad4[:5]
+        if not r4["edits"]:
+            fails.append("round 4 has no edits")
         bpatch.apply(shipped, r3)
     sys.path.insert(0, str(ROOT.parent / "cfru-kit" / "tools"))   # Pokemon Legacy (2026-11-28): check the Legacy-off view
     import cfru_legacy
