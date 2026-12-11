@@ -2,7 +2,7 @@
 
 > **Generated 2026-11-27** from the repo manifests by `make_change_docs.py`. Sections 1-4 are in the shipped release (section 4 = the Pokémon Legacy balance pass, Unbound-Character-Mode, build 6094cb7a).
 >
-> Status: 15 cards pushed (8dbfdeb, build 584287cf).
+> Status: 22 cards pushed (round 3: 5d70743, build 17f30da0).
 
 The change sets here apply with Character Mode on or off (they change the game's move data). Source manifest: `Unbound-Character-Mode/tools/character_mode/move_changes.json`.
 
@@ -440,8 +440,15 @@ Every move the hack changed is raised to the best value any generation gave it (
 | Parting Shot (Gen VI) | move | Gen VII onward: the user doesn't switch out if neither stat could be lowered. Gen VI always switches. |
 | Destiny Bond (Gen III-VI) | move | Gen VII onward: fails if used twice in a row. Earlier: can be used every turn. |
 | Disguise (Gen VII) | ability | Gen VIII onward: breaking the disguise also costs Mimikyu 1/8 HP. Gen VII doesn't. |
+| Disable (Gen IV) | move | Gen I: disables a random move for 0-7 turns. Gen II: the target's last move, 1-7 turns. Gen III: 2-5 turns. Gen IV: 4-7 turns. Gen V onward: exactly 4 turns. Longest is Gen IV. |
+| Encore (Gen IV) | move | Duration: Gen II-III 3-6 turns. Gen IV 4-8 turns. Gen V-VI 3 turns. Gen VII onward 3 turns. Longest is Gen IV. |
+| Taunt (Gen IV) | move | Duration: Gen III 2 turns, Gen IV 3-5 turns, Gen V onward 3 turns. Gen VI adds Oblivious/Aroma Veil immunity (later abilities). Longest is Gen IV. |
+| Swallow (Gen III) | move | Gen IV onward: using it also removes the Defense and Sp. Def boosts Stockpile gave. Gen III keeps them. |
+| Moody (Gen V-VII) | ability | Gen V-VII: can raise accuracy or evasion. Gen VIII onward: can't. Gen V-VII is stronger for the holder. |
+| Moonlight / Morning Sun / Synthesis (Gen II) | move | Gen II: heals all HP in sun, half otherwise, 1/4 in rain or sandstorm. Gen III onward: 2/3 in sun, and Hail also reduces it to 1/4. Gen II heals the most. |
+| Flail / Reversal (Gen IV) | move | Power table by remaining HP. Gen IV uses slightly wider HP bands for each tier, so it gives the higher power at more HP values. Gen II has no damage roll and can't crit; Gen III onward can crit. |
 
-**Not done yet in this engine:** Brick Break (hook), Disable / Encore / Taunt, Moody, Swallow, Explosion, Anger Point, Magic Guard, trapping abilities, Rapid Spin +1 Speed, Teleport, Healing Wish / Lunar Dance, Howl, Illuminate, Thrash, Moonlight / Morning Sun / Synthesis, Flail / Reversal, Psywave, Sticky Hold, Intrepid Sword / Dauntless Shield (binary arm). (CFRU.md bottom)
+**Not done yet in this engine:** Round 3 (2026-12-11) shipped Disable / Encore / Taunt, Moody, Swallow, Moonlight / Morning Sun / Synthesis, Flail / Reversal. Still open: Brick Break (hook), Explosion, Anger Point, Magic Guard, trapping abilities, Howl, Illuminate, Thrash, Sticky Hold, Intrepid Sword / Dauntless Shield (binary arm). Read as native (no edit needed): Rapid Spin +1 Speed, Teleport, Healing Wish / Lunar Dance. Psywave: no change. (CFRU.md bottom, session_79 D_cfru.md)
 
 ## 4. Pokémon Legacy balance pass (in the release)
 
