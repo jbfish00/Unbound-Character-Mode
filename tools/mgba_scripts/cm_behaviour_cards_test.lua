@@ -1,0 +1,114 @@
+-- Live layer (behaviour cards rounds 3-4, 2026-12-11; tools/tests/run_behaviour_cards_e2e.sh). From the free-roam
+-- checkpoint (mk_checkpoint_field.lua) a script is queued through CharacterMode_QueueScriptCb1 (QUEUE_CB1, as in
+-- cm_exp_share_party_test.lua): Pikachu L50 lead + Caterpie L5, then a wild Magikarp L2. The RNG (gRngValue 0x03005000)
+-- is set to SEED at battle start. gBattleMons 0x02023BE4 (0x58 each), gDisableStructs 0x02023E0C (0x1C each).
+-- Ability ids are CFRU's (tools/cfru_donor/include/constants/abilities.h): Anger Point 0xBB, Sticky Hold 0x3C,
+-- Shell Armor 0x4B.
+--   disable / taunt / encore : the lead's move 1 is forced to Disable (50) / Taunt (269) / Encore (227) until the wild
+--            Magikarp's timer nibble (disableTimer +0x0B, encoreTimer +0x0E, tauntTimer +0x13) is set: "TIMER <case> <n>".
+--   anger  : the wild Magikarp gets Anger Point and (unless NOSUB) a 200 HP Substitute; the lead Focus Energy + Slash
+--            (163, always a crit). 120 frames after the first hit: "ANGER atk stage <n>" (6 = unchanged, 12 = maxed).
+--   sticky : the wild Magikarp gets Sticky Hold and a Potion (13); the lead (no item) uses Thief (168), a sure KO.
+--            120 frames after it faints: "STICKY wild item <n>" (13 = kept, 0 = taken). ABIL replaces the ability
+--            (1 = Stench, no protection); WILD_HP gives the wild mon that much HP so Thief doesn't KO it (read after the hit).
+--   explosion : the wild Magikarp (level 50, Attack 40, all four moves Explosion 153) explodes on the lead (Splash,
+--            999 HP, Shell Armor: no crit). "EXPLOSION damage <n>": the Gen IV Defense halving roughly doubles it.
+-- WANT_VALUE pins the value. Checks: started+ended, value read, value == WANT_VALUE (CM_EXPECT_CHECKS=3).
+local QUEUE = tonumber(os.getenv("QUEUE_CB1"))
+local CASE = os.getenv("CASE") or "taunt"
+local SEED = tonumber(os.getenv("SEED") or "1")
+local NOSUB = (os.getenv("NOSUB") or "") ~= ""
+local A = 0
+local SCRATCH, SLOT, CB1, INBATTLE = 0x0203FD00, 0x0203B764, 0x030030F0, 0x03003529
+local MONS, DS, DSZ = 0x02023BE4, 0x02023E0C, 0x1C
+local W = MONS + 0x58
+local OFF = {taunt = 0x13, encore = 0x0E, disable = 0x0B}
+local MOVE = {taunt = 269, encore = 227, disable = 50, anger = 163, sticky = 168, explosion = 150}
+assert(MOVE[CASE], "CASE must be disable, taunt, encore, anger, sticky or explosion")
+local function u16(v) return string.char(v & 0xFF, (v >> 8) & 0xFF) end
+local s = string.char(0x79) .. u16(25) .. string.char(50) .. u16(0) .. string.rep("\0", 9)   -- givemon Pikachu L50
+s = s .. string.char(0x79) .. u16(10) .. string.char(5) .. u16(0) .. string.rep("\0", 9)        -- givemon Caterpie L5
+s = s .. string.char(0xB6) .. u16(129) .. string.char(2) .. u16(0)                              -- setwildbattle Magikarp L2
+s = s .. string.char(0xB7, 0x27, 0x02)                                                          -- dowildbattle; waitstate; end
+local f, passes, fails = 0, 0, {}
+local battleAt, endAt, done, result, hitAt, fin = nil, nil, false, nil, nil, false
+local function log(m) console:log("CARDS " .. m) end
+local function check(name, ok)
+    if ok then passes = passes + 1 else table.insert(fails, name) end
+    log((ok and "PASS " or "FAIL ") .. name)
+end
+callbacks:add("frame", function()
+    f = f + 1
+    if f == 5 then
+        for i = 1, #s do emu:write8(SCRATCH + i - 1, s:byte(i)) end
+        emu:write32(SLOT, SCRATCH); emu:write32(CB1, QUEUE)
+    end
+    local inb = (emu:read8(INBATTLE) >> 1) & 1 == 1
+    if not battleAt and f > 10 and inb then battleAt = f; emu:write32(0x03005000, SEED); log("battle at frame " .. f) end
+    if battleAt and not endAt then
+        local t = f - battleAt
+        if t > 60 and t < 3000 then
+            emu:write16(MONS + 0x0C, done and 33 or MOVE[CASE]); emu:write8(MONS + 0x24, 35)
+            if done then emu:write16(W + 0x28, 1) end                                -- card read: end it fast
+            if not done and not hitAt then
+                if CASE == "sticky" then
+                    emu:write8(W + 0x20, tonumber(os.getenv("ABIL") or "60")); emu:write16(W + 0x2E, 13); emu:write16(MONS + 0x2E, 0)
+                    if os.getenv("WILD_HP") then emu:write16(W + 0x28, tonumber(os.getenv("WILD_HP"))); emu:write16(W + 0x2C, tonumber(os.getenv("WILD_HP"))) end
+                elseif CASE == "anger" then
+                    emu:write8(W + 0x20, 0xBB)
+                    emu:write32(MONS + 0x50, emu:read32(MONS + 0x50) | 0x00100000)       -- lead: STATUS2_FOCUS_ENERGY
+                    emu:write16(W + 0x28, 400); emu:write16(W + 0x2C, 400)
+                    if not NOSUB then
+                        emu:write32(W + 0x50, emu:read32(W + 0x50) | 0x01000000)         -- STATUS2_SUBSTITUTE
+                        emu:write8(DS + DSZ + 0x0A, 200)                                 -- substituteHP
+                    end
+                elseif CASE == "explosion" and t < 100 then                          -- set once, before turn 1
+                    emu:write8(MONS + 0x20, 0x4B)                                        -- lead: Shell Armor
+                    emu:write16(MONS + 0x04, 58)                                         -- lead: Defense 58 (the checkpoint's own varies)
+                    emu:write16(MONS + 0x28, 999); emu:write16(MONS + 0x2C, 999)
+                    emu:write8(W + 0x2A, 50); emu:write16(W + 0x02, 40)                  -- wild: level 50, Attack 40
+                    for i = 0, 3 do emu:write16(W + 0x0C + 2 * i, 153); emu:write8(W + 0x24 + i, 5) end
+                end
+            end
+        end
+        if not done and t > 60 then
+            if CASE == "anger" then
+                if not hitAt and ((NOSUB and emu:read16(W + 0x28) < 400) or (not NOSUB and emu:read8(DS + DSZ + 0x0A) < 200)) then hitAt = t end
+                if hitAt and t > hitAt + 120 then
+                    result = emu:read8(W + 0x19); done = true
+                    log(string.format("ANGER atk stage %d (sub hp %d)", result, emu:read8(DS + DSZ + 0x0A)))
+                    emu:write32(W + 0x50, emu:read32(W + 0x50) & ~0x01000000)
+                end
+            elseif CASE == "sticky" then
+                if not hitAt and (emu:read16(W + 0x28) == 0 or (os.getenv("WILD_HP") and t > 100 and emu:read16(W + 0x28) < tonumber(os.getenv("WILD_HP")))) then hitAt = t end
+                if hitAt and t > hitAt + 120 then
+                    result = emu:read16(W + 0x2E); done = true
+                    log("STICKY wild item " .. result .. " (lead item " .. emu:read16(MONS + 0x2E) .. ")")
+                end
+            elseif CASE == "explosion" then
+                if not hitAt and t > 100 and emu:read16(MONS + 0x28) < 999 then hitAt = t end
+                if hitAt and t > hitAt + 120 then
+                    result = 999 - emu:read16(MONS + 0x28); done = true
+                    log("EXPLOSION damage " .. result .. " (lead def " .. emu:read16(MONS + 0x04) .. ")")
+                end
+            else
+                local b = emu:read8(DS + DSZ + OFF[CASE]) & 0x0F
+                if b ~= 0 then result = b; done = true; log("TIMER " .. CASE .. " " .. b .. " (seed " .. SEED .. ")") end
+            end
+        end
+        if t % 40 == 0 then emu:addKey(A) elseif t % 40 == 8 then emu:clearKey(A) end
+        if t > 120 and not inb then endAt = f; emu:clearKey(A) end
+    end
+    if not fin and ((endAt and f == endAt + 30) or f == 12000) then
+        fin = true
+        check("the battle started and ended", battleAt ~= nil and endAt ~= nil)
+        check("the card's value was read in battle", result ~= nil)
+        local want = tonumber(os.getenv("WANT_VALUE") or "")
+        if want then check(CASE .. " value == " .. want .. " (got " .. tostring(result) .. ")", result == want) end
+        local wantn = tonumber(os.getenv("CM_EXPECT_CHECKS") or "3")
+        local ran = passes + #fails
+        local ok = #fails == 0 and ran == wantn
+        log(string.format("RESULT: %s (%d passed, %d failed, %d ran, want %d)", ok and "PASS" or "FAIL", passes, #fails, ran, wantn))
+        os.exit(ok and 0 or 1)
+    end
+end)
