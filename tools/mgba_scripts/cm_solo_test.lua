@@ -55,6 +55,17 @@ elseif MODE == "two" or MODE == "dbl" then
         T .. T .. T .. T .. T .. T)
     -- LOSE=1: Ivysaur Lv5, so the lone family member faints and the battle is lost (no Pidgey may be sent in)
     s = (os.getenv("ALONE") and "" or give(16, 10)) .. give(2, os.getenv("LOSE") and 5 or 100) .. on .. cmd .. string.char(0x02)
+elseif MODE == "white" then
+    -- [Bulbasaur Lv5 (family), Pidgey Lv10]; Solo = Bulbasaur; wild Mewtwo Lv50 KOs Bulbasaur: the family-only battle
+    -- party is lost although Pidgey lives, and the whiteout heals the party (2026-12-20)
+    on = ON and setvar(VAR_SOLO, 1) or ""
+    s = give(1, 5) .. give(16, 10) .. on .. wild(150, 50) .. string.char(0x02)
+elseif MODE == "evo" then
+    -- Solo Caterpie: [Kakuna Lv10 (evolves at 10, not family), Metapod Lv9 (family)]; the Lua puts Metapod 5 EXP short of
+    -- Lv10 at battle start: Metapod becomes Butterfree in ITS slot, Kakuna stays (2026-12-20)
+    on = ON and setvar(VAR_SOLO, 10) or ""
+    local function tackle(slot) return string.char(0x7B, slot, 0) .. u16(33) end   -- setmonmove (Kakuna/Metapod only know Harden)
+    s = give(14, 10) .. give(11, 9) .. on .. tackle(0) .. tackle(1) .. wild(0x120, 2) .. string.char(0x02)
 elseif MODE == "catch" then
     on = ON and setvar(VAR_SOLO, 25) or ""
     s = give(25, 50) .. on .. string.char(0x44) .. u16(4) .. u16(10) .. wild(150, 50) .. string.char(0x02)
@@ -111,6 +122,7 @@ end
 emu:setBreakpoint(function()           -- the vanilla CB2_InitBattle entry: before CM_SoloResetHeap's family copy
     if bf then return end
     bf = H.frame()
+    if MODE == "evo" then emu:write32(P + MON + 0x24, 995) end      -- Metapod: Lv10 (Butterfree) is 1,000
     exp0 = {exp(0), exp(1)}
     H.log(string.format("battle start frame %d, party %d, exp before %d / %d", bf, emu:read8(H.gPlayerPartyCount), exp0[1], exp0[2]))
 end, 0x0800FD9C)
@@ -169,6 +181,20 @@ local function finish()
         H.assertTrue("exp baseline read from the full party", (exp0[1] or 0) > 0 and (exp0[2] or 0) > 0)
         H.assertEq("Pidgey (not family) gained exp", exp(0) > exp0[1] and 1 or 0, ON and 0 or 1)
         if ON and MODE == "battle" then H.assertEq("Ivysaur (the family) gained exp", exp(1) > exp0[2] and 1 or 0, 1) end
+    elseif MODE == "white" then
+        -- Solo: the battle party is [Bulbasaur] alone, so its faint LOSES the battle with Pidgey alive; the whiteout then
+        -- heals the party. Off: Pidgey is switched in, no whiteout (Bulbasaur stays at 0 HP).
+        local hp0, hp1 = emu:read16(P + 0x56), emu:read16(P + MON + 0x56)
+        H.log(string.format("hp Bulbasaur %d Pidgey %d ended %s", hp0, hp1, tostring(ended)))
+        H.assertEq("battle party count", mid and mid[1], ON and 1 or 2)
+        H.assertEq("battle ended", ended and 1 or 0, ON and 1 or 0)
+        H.assertEq("whiteout healed Bulbasaur (HP > 0)", hp0 > 0 and 1 or 0, ON and 1 or 0)
+        H.assertEq("Pidgey (not family) still alive", hp1 > 0 and 1 or 0, 1)
+        H.assertEq("party kept", #p, 2)
+    elseif MODE == "evo" then
+        H.assertEq("party count", #p, 2)
+        H.assertEq("slot 0: Kakuna Lv10 (not family; would evolve at 10)", p[1], 14)
+        H.assertEq("slot 1: Metapod -> Butterfree, the family mon that levelled", p[2], 12)
     elseif MODE == "catch" then
         H.assertEq("caught (party count)", #p, ON and 2 or 1)
         if ON then H.assertEq("Mewtwo merged into slot 1", p[2], 150) end
@@ -271,7 +297,7 @@ H.onFrame(function(f)
             press(K.A, f + 1); press(K.A, f + 40)
             if dbl then press(K.A, f + 80) end               -- a double asks for the target too
         end
-        if b > 1100 and b < lim and b % 40 == (dbl and 30 or 20) and (not dbl or (b - 950) % 240 > 120) then press(K.B, f) end
+        if b > 1100 and b < lim and b % 40 == (dbl and 30 or 20) and (not dbl or (b - 950) % 240 > 120) then press(MODE == "evo" and K.A or K.B, f) end
         if SHOTS and dbl and b % 2000 == 0 and b < lim then shot("t" .. b) end
     end
     if not ended and b > 1000 and not inBattle then
@@ -289,7 +315,8 @@ H.onFrame(function(f)
         H.log(string.format("after +%d: sp0 %04x sp1 %04x count %d cb2 %08x", f - ended, sp(0), sp(1),
             emu:read8(H.gPlayerPartyCount), emu:read32(0x030030F4)))
     end
-    if ended and f == ended + (os.getenv("DUMP") and 1600 or 400) then shot("end"); finish() end
+    if MODE == "white" and not ended and b == 12000 then H.log("timeout (Solo off: the battle goes on)"); finish() end
+    if ended and f == ended + (os.getenv("DUMP") and 1600 or (MODE == "white" and 2500) or (MODE == "evo" and 1500) or 400) then shot("end"); finish() end
     if MODE == "catch" and not ended and b == 7000 then finish() end
     if b == 40000 then H.log("timeout"); finish() end
 end)
