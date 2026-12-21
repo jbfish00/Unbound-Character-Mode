@@ -22,6 +22,8 @@
 --   thrash : (round 5) the lead's move 1 is Thrash (37; PETAL=1: Petal Dance 80) with ONE rampage turn left (status2 MULTIPLETURNS +
 --            lock counter 1, poked once), accuracy stage -6 vs the wild's evasion +6 so the last turn usually misses (SEED picks a
 --            miss): "THRASH confused <0|1> wildhp <n>" 150 frames after the move: Gen III, a failed last turn ends with no confusion.
+--   explsub : (round 5) the lead uses Explosion (153) on a 400 HP wild Magikarp behind a 1 HP Substitute (NOSUB=1: none): 150 frames after
+--            the PP is spent "EXPLSUB lead alive <0|1> (hp n)": Gen I, a hit that only breaks the Substitute does not faint the user.
 -- WANT_VALUE pins the value. Checks: started+ended, value read, value == WANT_VALUE (CM_EXPECT_CHECKS=3).
 local QUEUE = tonumber(os.getenv("QUEUE_CB1"))
 local CASE = os.getenv("CASE") or "taunt"
@@ -32,8 +34,8 @@ local SCRATCH, SLOT, CB1, INBATTLE = 0x0203FD00, 0x0203B764, 0x030030F0, 0x03003
 local MONS, DS, DSZ = 0x02023BE4, 0x02023E0C, 0x1C
 local W = MONS + 0x58
 local OFF = {taunt = 0x13, encore = 0x0E, disable = 0x0B}
-local MOVE = {taunt = 269, encore = 227, disable = 50, anger = 163, sticky = 168, explosion = 150, magicpara = 33, magictspk = 150, thrash = 37}
-assert(MOVE[CASE], "CASE must be disable, taunt, encore, anger, sticky, explosion, magicpara, magictspk or thrash")
+local MOVE = {taunt = 269, encore = 227, disable = 50, anger = 163, sticky = 168, explosion = 150, magicpara = 33, magictspk = 150, thrash = 37, explsub = 153}
+assert(MOVE[CASE], "CASE must be disable, taunt, encore, anger, sticky, explosion, magicpara, magictspk, thrash or explsub")
 local function u16(v) return string.char(v & 0xFF, (v >> 8) & 0xFF) end
 local s = string.char(0x79) .. u16(25) .. string.char(50) .. u16(0) .. string.rep("\0", 9)   -- givemon Pikachu L50
 s = s .. string.char(0x79) .. u16(10) .. string.char(5) .. u16(0) .. string.rep("\0", 9)        -- givemon Caterpie L5
@@ -56,9 +58,9 @@ callbacks:add("frame", function()
     if not battleAt and f > 10 and inb then battleAt = f; emu:write32(0x03005000, SEED); log("battle at frame " .. f) end
     if battleAt and not endAt then
         local t = f - battleAt
-        if t > 60 and t < (CASE == "magictspk" and 9000 or 3000) then
+        if t > 60 and t < ((CASE == "magictspk" or CASE == "explsub") and 9000 or 3000) then
             emu:write16(MONS + 0x0C, done and 33 or MOVE[CASE])
-            if (CASE ~= "magicpara" and CASE ~= "thrash") or t == 61 then emu:write8(MONS + 0x24, 35) end
+            if (CASE ~= "magicpara" and CASE ~= "thrash" and CASE ~= "explsub") or t == 61 then emu:write8(MONS + 0x24, 35) end
             if done then emu:write16(W + 0x28, 1) end                                -- card read: end it fast
             if not done and not hitAt then
                 if CASE == "sticky" then
@@ -71,6 +73,12 @@ callbacks:add("frame", function()
                     if not NOSUB then
                         emu:write32(W + 0x50, emu:read32(W + 0x50) | 0x01000000)         -- STATUS2_SUBSTITUTE
                         emu:write8(DS + DSZ + 0x0A, 200)                                 -- substituteHP
+                    end
+                elseif CASE == "explsub" then
+                    emu:write16(W + 0x28, 400); emu:write16(W + 0x2C, 400)
+                    if not NOSUB and not hitAt then
+                        emu:write32(W + 0x50, emu:read32(W + 0x50) | 0x01000000)         -- STATUS2_SUBSTITUTE
+                        emu:write8(DS + DSZ + 0x0A, 1)                                   -- substituteHP
                     end
                 elseif CASE == "thrash" then
                     if os.getenv("PETAL") then emu:write16(MONS + 0x0C, 80) end
@@ -104,6 +112,12 @@ callbacks:add("frame", function()
                 if hitAt and t > hitAt + 120 then
                     result = emu:read16(W + 0x2E); done = true
                     log("STICKY wild item " .. result .. " (lead item " .. emu:read16(MONS + 0x2E) .. ")")
+                end
+            elseif CASE == "explsub" then
+                if not hitAt and emu:read8(MONS + 0x24) < 35 then hitAt = t end
+                if hitAt and t > hitAt + 150 then
+                    result = emu:read16(MONS + 0x28) > 0 and 1 or 0; done = true
+                    log(string.format("EXPLSUB lead alive %d (hp %d)", result, emu:read16(MONS + 0x28)))
                 end
             elseif CASE == "thrash" then
                 if not hitAt and emu:read8(MONS + 0x24) < 35 then               -- PP just spent: the rampage is on its last turn
@@ -144,7 +158,7 @@ callbacks:add("frame", function()
                 if b ~= 0 then result = b; done = true; log("TIMER " .. CASE .. " " .. b .. " (seed " .. SEED .. ")") end
             end
         end
-        if CASE == "magictspk" and emu:read16(MONS) == 25 and emu:read16(MONS + 0x28) == 0 then   -- fainted lead: party menu, Right to slot 2
+        if (CASE == "magictspk" or CASE == "explsub") and emu:read16(MONS) == 25 and emu:read16(MONS + 0x28) == 0 then   -- fainted lead: party menu, Right to slot 2
             if t % 400 == 20 then emu:addKey(4) elseif t % 400 == 28 then emu:clearKey(4) end
         end
         if t % 40 == 0 then emu:addKey(A) elseif t % 40 == 8 then emu:clearKey(A) end

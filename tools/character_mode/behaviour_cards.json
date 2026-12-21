@@ -442,6 +442,24 @@
    "to": "82f130fc",
    "why": "lsls r1,r3,#19; bpl (MULTIPLETURNS test after the lock counter hits 0) -> Thrash stub",
    "round": 5
+  },
+  {
+   "card": "Explosion / Self-Destruct (Gen I): Substitute",
+   "kind": "blob",
+   "addr": "0x8b4e980",
+   "from": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "to": "000203781d0000000001a2e9b408793ae3002a7b9608015e691d0800002830691d0801d9e9b408000004050607090a0e5c003a0b000c000d1240000f12400015fe00001d0000000001d2e9b408284a691d08793a284a691d08793a285e691d08",
+   "why": "BS_007 variant: when the target has a Substitute the user's HP is zeroed AFTER the hit and only if the Substitute survived (Gen I: the user does not faint if the hit only breaks it); a miss still faints it; no Substitute = the original script",
+   "round": 5
+  },
+  {
+   "card": "Explosion / Self-Destruct (Gen I): Substitute",
+   "kind": "script",
+   "addr": "0x089a0608",
+   "from": "127b9608",
+   "to": "80e9b408",
+   "why": "move-effect table [7] (EFFECT_EXPLOSION) -> the Substitute-aware script",
+   "round": 5
   }
  ]
 }

@@ -36,7 +36,7 @@ if [ ! -f "$CM_CHECKPOINT" ] || [ "$ROM" -nt "$CM_CHECKPOINT" ]; then
 fi
 sym() { printf '0x%s' "$(arm-none-eabi-nm build/character_mode.elf | awk -v s="$1" '$3 == s {print $1}')"; }
 QUEUE=$(( $(sym CharacterMode_QueueScriptCb1) | 1 ))
-EXPECT_CASES=34
+EXPECT_CASES=38
 pass=0; fail=0
 ok() { echo "[PASS] $1"; pass=$((pass+1)); }
 bad() { echo "[FAIL] $1"; fail=$((fail+1)); }
@@ -45,7 +45,7 @@ run_case() {  # rom case seed want label [extra env...]
     log=/tmp/ub_bc_$label.log
     env QUEUE_CB1=$QUEUE CASE=$c SEED=$sd WANT_VALUE=$want CM_EXPECT_CHECKS=3 "$@" timeout 300 "$MGBA" \
         --script tools/mgba_scripts/cm_behaviour_cards_test.lua -t "$CM_CHECKPOINT" "$rom" > "$log" 2>&1
-    grep -aoE "CARDS (THRASH confused [0-9]*|MAGICPARA moves [0-9]*|MAGICTSPK poisoned [0-9]*|TIMER [a-z]* [0-9]*|ANGER atk stage [0-9]*|STICKY wild item [0-9]*|EXPLOSION damage [0-9]*)" "$log" | head -1 | sed "s/^CARDS /  $label: /"
+    grep -aoE "CARDS (EXPLSUB lead alive [0-9]*|THRASH confused [0-9]*|MAGICPARA moves [0-9]*|MAGICTSPK poisoned [0-9]*|TIMER [a-z]* [0-9]*|ANGER atk stage [0-9]*|STICKY wild item [0-9]*|EXPLOSION damage [0-9]*)" "$log" | head -1 | sed "s/^CARDS /  $label: /"
     grep -aq "CARDS RESULT: PASS" "$log"
 }
 ON=$ROM; C3=build/unbound-cm_nobeh3.gba; C4=build/unbound-cm_nobeh4.gba; C5=build/unbound-cm_nobeh5.gba
@@ -83,5 +83,10 @@ if run_case $C5 thrash 2 1 thrash_ctl; then ok "control: CM_NO_BEH5 confuses aft
 if run_case $C5 thrash 2 0 thrash_neg; then bad "NEGATIVE CONTROL: the CM_NO_BEH5 ROM skipped the confusion"; else ok "negative control: CM_NO_BEH5 asked for 0 fails (want FAIL)"; fi
 if run_case $ON thrash 2 1 petal PETAL=1; then ok "Petal Dance keeps CFRU's rule on the shipping ROM (confused, 1)"; else bad "petal (/tmp/ub_bc_petal.log)"; fi
 if run_case $C5 thrash 2 1 petal_ctl PETAL=1; then ok "control: Petal Dance confused too (1)"; else bad "petal control (/tmp/ub_bc_petal_ctl.log)"; fi
+# Explosion (Gen I): a hit that only breaks a Substitute does not faint the user; without a Substitute it still does.
+if run_case $ON explsub 1 1 explsub; then ok "Explosion: breaking only a Substitute leaves the user alive (1)"; else bad "explsub (/tmp/ub_bc_explsub.log)"; fi
+if run_case $C5 explsub 1 0 explsub_ctl; then ok "control: CM_NO_BEH5 faints the user first (0)"; else bad "control explsub (/tmp/ub_bc_explsub_ctl.log)"; fi
+if run_case $C5 explsub 1 1 explsub_neg; then bad "NEGATIVE CONTROL: the CM_NO_BEH5 ROM spared the user"; else ok "negative control: CM_NO_BEH5 asked for 1 fails (want FAIL)"; fi
+if run_case $ON explsub 1 0 explsub_nosub NOSUB=1; then ok "probe sanity: with no Substitute the user faints on the shipping ROM (0)"; else bad "explsub sanity (/tmp/ub_bc_explsub_nosub.log)"; fi
 echo "behaviour cards live: $pass passed, $fail failed (want $EXPECT_CASES)"
 [ "$fail" -eq 0 ] && [ $((pass+fail)) -eq "$EXPECT_CASES" ]

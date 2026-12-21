@@ -22,7 +22,7 @@ GBA = 0x08000000
 CARDS = bpatch.load(ROOT / "tools" / "character_mode" / "behaviour_cards.json")
 HACK = CARDS["hack"]
 OUT = {"radicalred": ("radicalred_cm.gba", "radicalred_cm_nobeh.gba"), "unbound": ("unbound-cm.gba", "unbound-cm_nobeh.gba")}
-EXPECT = {"radicalred": 21, "unbound": 28}
+EXPECT = {"radicalred": 21, "unbound": 29}
 G_BATTLE_MOVE_DAMAGE = 0x02023D50
 
 
@@ -244,7 +244,7 @@ def round4(c, h):
 
 # ---------------------------------------------------------------- round 5 (2026-12-21) -------------------------------------
 # Magic Guard, Gen IV (design GEN5.md:126): never fully paralysed, Toxic Spikes do not poison it. Poison / burn moves still do.
-R5 = {"unbound": dict(para=0x089ABA88, tspk=0x08A0EB1A, ptail=0x089ACE55, ttail=0x089C2335, thrash=0x089CC0BC)}
+R5 = {"unbound": dict(para=0x089ABA88, tspk=0x08A0EB1A, ptail=0x089ACE55, ttail=0x089C2335, thrash=0x089CC0BC, expl_tbl=0x089A0608)}
 
 
 def _magic_guard_stub(r, site, tail, para):
@@ -272,6 +272,23 @@ def round5(c, h):
         return body[0] == 0xB410 and body[1] == 0x04D9 and 0x2925 in body and 0x2429 in body and 0x0309 in body \
             and 0x02023D4A in lits and 0x02023DCC in lits and 0x02023DD0 in lits and 0x089CC0C1 in lits and 0x089CC131 in lits
     c["Thrash (Gen III)"] = thrash
+
+    def explsub(r):
+        # move-effect table [7] -> script: attackcanceler attackstring ppreduce faintifabilitynotdamp; jumpifsecondarystatus TARGET
+        # SUBSTITUTE SUB; the ORIGINAL tail (setuserhptozero..goto hit); SUB: accuracycheck, the copied hit body, a surviving
+        # Substitute -> setuserhptozero then the shared tail 0x081D694A, a broken one -> the tail directly
+        t = u32(r, a["expl_tbl"])
+        if not (GBA <= t < GBA + len(r)) or r[t - GBA:t - GBA + 10] != bytes.fromhex("000203781d000000000 1".replace(" ", "")):
+            return False
+        sub = u32(r, t + 10)
+        orig = r[t + 14 - GBA:t + 34 - GBA]
+        hit = r[0x081D6930 - GBA:0x081D694A - GBA]
+        ok = orig.hex() == "793ae3002a7b9608015e691d08000028 30691d08".replace(" ", "")
+        ok = ok and sub == t + 34 and r[sub - GBA] == 0x01 and r[sub + 7 - GBA:sub + 33 - GBA] == hit
+        faint = u32(r, sub + 33 + 6)
+        ok = ok and r[sub + 33 - GBA] == 0x1D and r[sub + 43 - GBA] == 0x28 and u32(r, sub + 44) == 0x081D694A
+        return ok and r[faint - GBA:faint - GBA + 3] == b"\x79\x3a\x28" and u32(r, faint + 3) == 0x081D694A
+    c["Explosion / Self-Destruct (Gen I): Substitute"] = explsub
     c["Magic Guard (Gen IV): no full paralysis"] = lambda r: _magic_guard_stub(r, a["para"], a["ptail"], True) \
         and u16(r, a["para"] - 2) == 0x4b3f  # the ldr r3,[pc] feeding the Random thunk is untouched
     c["Magic Guard (Gen IV): Toxic Spikes do not poison"] = lambda r: _magic_guard_stub(r, a["tspk"], a["ttail"], False) \
