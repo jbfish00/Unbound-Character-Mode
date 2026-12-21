@@ -393,6 +393,16 @@ def main():
     if len(checks) != EXPECT[HACK]:
         fails.append("decoder count %d, want %d" % (len(checks), EXPECT[HACK]))
     print("decoders %d (want %d)" % (len(checks), EXPECT[HACK]))
+    if HACK == "unbound":
+        # native, no edit: Howl's Gen VIII partner boost = BS_010's `jumpifhalfword gCurrentMove == MOVE_HOWL (0x150) -> partner script
+        # 0x08967C1F` at 0x08967BD8 (move-effect table[10] -> 0x08967BC4); pinned so a later edit can't drop it unseen.
+        def howl(r):
+            return r[0x08967BD8 - GBA:0x08967BE4 - GBA] == bytes.fromhex("2a004a3d02025001" "1f7c9608")
+        t = bytearray(shipped); t[0x08967BDD - GBA] ^= 0xFF
+        ok = howl(shipped) and not howl(t)
+        print(("PASS" if ok else "FAIL"), "native pin: Howl (Gen VIII) partner boost, jumpifhalfword HOWL at 0x08967BD8 (tamper caught)")
+        if not ok:
+            fails.append("Howl native pin")
     print("ALL PASS" if not fails else "FAILURES: " + "; ".join(fails))
     return 1 if fails else 0
 
