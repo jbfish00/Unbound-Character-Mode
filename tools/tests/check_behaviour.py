@@ -22,7 +22,7 @@ GBA = 0x08000000
 CARDS = bpatch.load(ROOT / "tools" / "character_mode" / "behaviour_cards.json")
 HACK = CARDS["hack"]
 OUT = {"radicalred": ("radicalred_cm.gba", "radicalred_cm_nobeh.gba"), "unbound": ("unbound-cm.gba", "unbound-cm_nobeh.gba")}
-EXPECT = {"radicalred": 21, "unbound": 29}
+EXPECT = {"radicalred": 21, "unbound": 30}
 G_BATTLE_MOVE_DAMAGE = 0x02023D50
 
 
@@ -244,7 +244,7 @@ def round4(c, h):
 
 # ---------------------------------------------------------------- round 5 (2026-12-21) -------------------------------------
 # Magic Guard, Gen IV (design GEN5.md:126): never fully paralysed, Toxic Spikes do not poison it. Poison / burn moves still do.
-R5 = {"unbound": dict(para=0x089ABA88, tspk=0x08A0EB1A, ptail=0x089ACE55, ttail=0x089C2335, thrash=0x089CC0BC, expl_tbl=0x089A0608)}
+R5 = {"unbound": dict(para=0x089ABA88, tspk=0x08A0EB1A, ptail=0x089ACE55, ttail=0x089C2335, thrash=0x089CC0BC, expl_tbl=0x089A0608, brick=0x08A0A67A)}
 
 
 def _magic_guard_stub(r, site, tail, para):
@@ -272,6 +272,15 @@ def round5(c, h):
         return body[0] == 0xB410 and body[1] == 0x04D9 and 0x2925 in body and 0x2429 in body and 0x0309 in body \
             and 0x02023D4A in lits and 0x02023DCC in lits and 0x02023DD0 in lits and 0x089CC0C1 in lits and 0x089CC131 in lits
     c["Thrash (Gen III)"] = thrash
+
+    def brick(r):
+        # seteffectwithchance chance-path gate: `movs r3,#41; ands r0,r3` -> `bl S`; S reloads the effect byte, picks mask 0x21 for 0x3F
+        s = bl_target(r, a["brick"])
+        if s is None or not (GBA <= s < GBA + len(r)):
+            return False
+        return [u16(r, s + 2 * k) for k in range(8)] == [0x78E3, 0x2B3F, 0xD001, 0x2329, 0xE000, 0x2321, 0x4018, 0x4770] \
+            and u16(r, a["brick"] + 4) == 0xD101
+    c["Brick Break (Gen III)"] = brick
 
     def explsub(r):
         # move-effect table [7] -> script: attackcanceler attackstring ppreduce faintifabilitynotdamp; jumpifsecondarystatus TARGET

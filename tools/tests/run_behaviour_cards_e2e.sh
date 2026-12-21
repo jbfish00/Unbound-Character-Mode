@@ -36,7 +36,7 @@ if [ ! -f "$CM_CHECKPOINT" ] || [ "$ROM" -nt "$CM_CHECKPOINT" ]; then
 fi
 sym() { printf '0x%s' "$(arm-none-eabi-nm build/character_mode.elf | awk -v s="$1" '$3 == s {print $1}')"; }
 QUEUE=$(( $(sym CharacterMode_QueueScriptCb1) | 1 ))
-EXPECT_CASES=38
+EXPECT_CASES=44
 pass=0; fail=0
 ok() { echo "[PASS] $1"; pass=$((pass+1)); }
 bad() { echo "[FAIL] $1"; fail=$((fail+1)); }
@@ -45,7 +45,7 @@ run_case() {  # rom case seed want label [extra env...]
     log=/tmp/ub_bc_$label.log
     env QUEUE_CB1=$QUEUE CASE=$c SEED=$sd WANT_VALUE=$want CM_EXPECT_CHECKS=3 "$@" timeout 300 "$MGBA" \
         --script tools/mgba_scripts/cm_behaviour_cards_test.lua -t "$CM_CHECKPOINT" "$rom" > "$log" 2>&1
-    grep -aoE "CARDS (EXPLSUB lead alive [0-9]*|THRASH confused [0-9]*|MAGICPARA moves [0-9]*|MAGICTSPK poisoned [0-9]*|TIMER [a-z]* [0-9]*|ANGER atk stage [0-9]*|STICKY wild item [0-9]*|EXPLOSION damage [0-9]*)" "$log" | head -1 | sed "s/^CARDS /  $label: /"
+    grep -aoE "CARDS (BRICK reflect [0-9]*|EXPLSUB lead alive [0-9]*|THRASH confused [0-9]*|MAGICPARA moves [0-9]*|MAGICTSPK poisoned [0-9]*|TIMER [a-z]* [0-9]*|ANGER atk stage [0-9]*|STICKY wild item [0-9]*|EXPLOSION damage [0-9]*)" "$log" | head -1 | sed "s/^CARDS /  $label: /"
     grep -aq "CARDS RESULT: PASS" "$log"
 }
 ON=$ROM; C3=build/unbound-cm_nobeh3.gba; C4=build/unbound-cm_nobeh4.gba; C5=build/unbound-cm_nobeh5.gba
@@ -88,5 +88,12 @@ if run_case $ON explsub 1 1 explsub; then ok "Explosion: breaking only a Substit
 if run_case $C5 explsub 1 0 explsub_ctl; then ok "control: CM_NO_BEH5 faints the user first (0)"; else bad "control explsub (/tmp/ub_bc_explsub_ctl.log)"; fi
 if run_case $C5 explsub 1 1 explsub_neg; then bad "NEGATIVE CONTROL: the CM_NO_BEH5 ROM spared the user"; else ok "negative control: CM_NO_BEH5 asked for 1 fails (want FAIL)"; fi
 if run_case $ON explsub 1 0 explsub_nosub NOSUB=1; then ok "probe sanity: with no Substitute the user faints on the shipping ROM (0)"; else bad "explsub sanity (/tmp/ub_bc_explsub_nosub.log)"; fi
+# Brick Break (Gen III): breaks Reflect even into an immune (Ghost) target, not on a miss (seed 2 misses).
+if run_case $ON brick 1 0 brick; then ok "Brick Break: Reflect is broken through a Ghost's immunity (0)"; else bad "brick (/tmp/ub_bc_brick.log)"; fi
+if run_case $C5 brick 1 1 brick_ctl; then ok "control: CM_NO_BEH5 keeps Reflect against the immune target (1)"; else bad "control brick (/tmp/ub_bc_brick_ctl.log)"; fi
+if run_case $C5 brick 1 0 brick_neg; then bad "NEGATIVE CONTROL: the CM_NO_BEH5 ROM broke Reflect through immunity"; else ok "negative control: CM_NO_BEH5 asked for 0 fails (want FAIL)"; fi
+if run_case $ON brick 1 0 brick_hit NOGHOST=1; then ok "probe sanity: a normal Brick Break hit breaks Reflect (0)"; else bad "brick sanity (/tmp/ub_bc_brick_hit.log)"; fi
+if run_case $ON brick 2 1 brick_miss NOGHOST=1 MISS=1; then ok "a MISSED Brick Break keeps Reflect (1)"; else bad "brick miss (/tmp/ub_bc_brick_miss.log)"; fi
+if run_case $C5 brick 2 1 brick_miss_ctl NOGHOST=1 MISS=1; then ok "control: a missed Brick Break keeps Reflect too (1)"; else bad "brick miss control (/tmp/ub_bc_brick_miss_ctl.log)"; fi
 echo "behaviour cards live: $pass passed, $fail failed (want $EXPECT_CASES)"
 [ "$fail" -eq 0 ] && [ $((pass+fail)) -eq "$EXPECT_CASES" ]

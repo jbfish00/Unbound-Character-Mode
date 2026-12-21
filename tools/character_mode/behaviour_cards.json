@@ -460,6 +460,24 @@
    "to": "80e9b408",
    "why": "move-effect table [7] (EFFECT_EXPLOSION) -> the Substitute-aware script",
    "round": 5
+  },
+  {
+   "card": "Brick Break (Gen III)",
+   "kind": "blob",
+   "addr": "0x8b4e9f0",
+   "from": "ffffffffffffffffffffffffffffffff",
+   "to": "e3783f2b01d0292300e0212318407047",
+   "why": "seteffectwithchance chance-path gate: reload the effect byte; for MOVE_EFFECT_BREAK_SCREENS (0x3F) the fail mask is MISSED|FAILED (0x21), not 0x29, so the screens break even when the target is immune; a miss still skips it",
+   "round": 5
+  },
+  {
+   "card": "Brick Break (Gen III)",
+   "kind": "hook",
+   "addr": "0x8a0a67a",
+   "from": "29231840",
+   "to": "44f1b9f9",
+   "why": "movs r3,#41; ands r0,r3 -> bl stub (r4 = &gBattleCommunication)",
+   "round": 5
   }
  ]
 }
