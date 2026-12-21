@@ -22,7 +22,7 @@ GBA = 0x08000000
 CARDS = bpatch.load(ROOT / "tools" / "character_mode" / "behaviour_cards.json")
 HACK = CARDS["hack"]
 OUT = {"radicalred": ("radicalred_cm.gba", "radicalred_cm_nobeh.gba"), "unbound": ("unbound-cm.gba", "unbound-cm_nobeh.gba")}
-EXPECT = {"radicalred": 21, "unbound": 25}
+EXPECT = {"radicalred": 21, "unbound": 27}
 G_BATTLE_MOVE_DAMAGE = 0x02023D50
 
 
@@ -75,6 +75,7 @@ def ub_checks():
     round2(c, "unbound")
     round3(c, "unbound")
     round4(c, "unbound")
+    round5(c, "unbound")
     return c
 
 
@@ -241,6 +242,30 @@ def round4(c, h):
         c["Explosion / Self-Destruct (Gen IV)"] = explosion
 
 
+# ---------------------------------------------------------------- round 5 (2026-12-21) -------------------------------------
+# Magic Guard, Gen IV (design GEN5.md:126): never fully paralysed, Toxic Spikes do not poison it. Poison / burn moves still do.
+R5 = {"unbound": dict(para=0x089ABA88, tspk=0x08A0EB1A, ptail=0x089ACE55, ttail=0x089C2335)}
+
+
+def _magic_guard_stub(r, site, tail, para):
+    """site is `bl S`; S reads gBattleMons[bank].ability (0x02023BE4 + 0x58*bank + 0x20), cmp #98 (Magic Guard), returns
+    0 / 1 for a Magic Guard bank, else bx's to the original callee `tail`."""
+    s = bl_target(r, site)
+    if s is None or not (GBA <= s < GBA + len(r)):
+        return False
+    lits = [u32(r, s + 2 * k) for k in range(0, 30)]
+    body = [u16(r, s + 2 * k) for k in range(0, 18)]
+    return (0x2B62 in body or 0x2862 in body) and 0x02023C04 in lits and tail in lits and (0x2001 in body if para else 0x2000 in body)
+
+
+def round5(c, h):
+    a = R5[h]
+    c["Magic Guard (Gen IV): no full paralysis"] = lambda r: _magic_guard_stub(r, a["para"], a["ptail"], True) \
+        and u16(r, a["para"] - 2) == 0x4b3f  # the ldr r3,[pc] feeding the Random thunk is untouched
+    c["Magic Guard (Gen IV): Toxic Spikes do not poison"] = lambda r: _magic_guard_stub(r, a["tspk"], a["ttail"], False) \
+        and u16(r, a["tspk"] - 2) == 0x21ff
+
+
 def crash_ok(r, site):
     """HighJumpKickMiss: `goto S` where S = setword gBattleMoveDamage 1; goto site+5 (graphicalhpupdate attacker)."""
     if u8(r, site) != 0x28:
@@ -259,8 +284,8 @@ def main():
     if not a and (ROOT / "build" / "solo_report.json").exists() and (ROOT / "build" / nosolo).exists():
         ship_n = nosolo     # Solo Mode is the newest tier; check_solo.py pins shipping vs this build
     shipped = bytearray(Path(a[0] if a else ROOT / "build" / ship_n).read_bytes())
-    r3 = dict(CARDS, edits=[e for e in CARDS["edits"] if e.get("round") in (3, 4)])   # rounds 3 + 4 are newer than Solo
-    r4 = dict(CARDS, edits=[e for e in CARDS["edits"] if e.get("round") == 4])
+    r3 = dict(CARDS, edits=[e for e in CARDS["edits"] if e.get("round") in (3, 4, 5)])   # rounds 3-5 are newer than Solo
+    r4 = dict(CARDS, edits=[e for e in CARDS["edits"] if e.get("round") in (4, 5)])   # CM_NO_BEH4 also drops round 5
     fails = []
     if not a and ship_n == nosolo:
         # round 3 (2026-12-10) is newer than Solo: the CM_NO_SOLO build drops it. Check it as shipping vs CM_NO_BEH3 (the
@@ -277,6 +302,14 @@ def main():
         fails += bad4[:5]
         if not r4["edits"]:
             fails.append("round 4 has no edits")
+        # round 5 (2026-12-21): shipping vs CM_NO_BEH5 (the round-4 release) differ in exactly the round-5 edits
+        r5 = dict(CARDS, edits=[e for e in CARDS["edits"] if e.get("round") == 5])
+        nb5 = (ROOT / "build" / OUT[HACK][0].replace(".gba", "_nobeh5.gba")).read_bytes()
+        bad5 = bpatch.verify(full, nb5, r5)
+        print(("PASS" if not bad5 else "FAIL"), "round 5: shipping vs CM_NO_BEH5 differ in exactly its %d edits" % len(r5["edits"]))
+        fails += bad5[:5]
+        if not r5["edits"]:
+            fails.append("round 5 has no edits")
         bpatch.apply(shipped, r3)
     sys.path.insert(0, str(ROOT.parent / "cfru-kit" / "tools"))   # Pokemon Legacy (2026-11-28): check the Legacy-off view
     import cfru_legacy

@@ -388,6 +388,42 @@
    "to": "7cf169fb",
    "why": "join -> Defense-halving stub",
    "round": 4
+  },
+  {
+   "card": "Magic Guard (Gen IV): no full paralysis",
+   "kind": "blob",
+   "addr": "0x8b4e8b0",
+   "from": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "to": "08b52078582148430549405c622808bc04bc964602d0034a1047c04601207047043c020255ce9a08",
+   "why": "fully-paralysed roll: a Magic Guard attacker (gBattleMons[bank].ability == 98, read directly; Gastro Acid not honoured) never loses the turn (returns nonzero = skip), else the original Random thunk",
+   "round": 5
+  },
+  {
+   "card": "Magic Guard (Gen IV): no full paralysis",
+   "kind": "hook",
+   "addr": "0x89aba88",
+   "from": "01f0e4f9",
+   "to": "a2f112ff",
+   "why": "the 1-in-4 full-paralysis roll in the attack canceler -> Magic Guard stub",
+   "round": 5
+  },
+  {
+   "card": "Magic Guard (Gen IV): Toxic Spikes do not poison",
+   "kind": "blob",
+   "addr": "0x8b4e8e0",
+   "from": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "to": "10b458234343054c1b191b7810bc622b01d0034b184700207047c046043c020235239c08",
+   "why": "Toxic Spikes switch-in CanBePoisoned(bank,0xFF,TRUE): a Magic Guard bank (gBattleMons[bank].ability == 98) is reported unpoisonable, else tail-call the original",
+   "round": 5
+  },
+  {
+   "card": "Magic Guard (Gen IV): Toxic Spikes do not poison",
+   "kind": "hook",
+   "addr": "0x8a0eb1a",
+   "from": "b3f70bfc",
+   "to": "3ff1e1fe",
+   "why": "only the Toxic Spikes call site; poison moves still poison Magic Guard (Gen IV)",
+   "round": 5
   }
  ]
 }

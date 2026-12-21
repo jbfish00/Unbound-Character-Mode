@@ -22,10 +22,11 @@ export CM_CHECKPOINT=${CM_CHECKPOINT:-/tmp/ub_ss_field.ss}
 ROM=build/unbound-cm.gba
 [ -x "$MGBA" ] || { echo "no headless mGBA at $MGBA"; exit 2; }
 # the control builds write build/unbound-cm_nobeh3.gba / _nobeh4.gba themselves (and leave build/unbound-cm.gba alone)
-rm -f build/unbound-cm_nobeh3.gba build/unbound-cm_nobeh4.gba
+rm -f build/unbound-cm_nobeh3.gba build/unbound-cm_nobeh4.gba build/unbound-cm_nobeh5.gba
 CM_NO_BEH3=1 python3 tools/build_patch.py >/dev/null || { echo "  FAIL nobeh3 control build"; exit 1; }
 CM_NO_BEH4=1 python3 tools/build_patch.py >/dev/null || { echo "  FAIL nobeh4 control build"; exit 1; }
-[ -f build/unbound-cm_nobeh3.gba ] && [ -f build/unbound-cm_nobeh4.gba ] || { echo "  FAIL control ROMs missing"; exit 1; }
+CM_NO_BEH5=1 python3 tools/build_patch.py >/dev/null || { echo "  FAIL nobeh5 control build"; exit 1; }
+[ -f build/unbound-cm_nobeh3.gba ] && [ -f build/unbound-cm_nobeh4.gba ] && [ -f build/unbound-cm_nobeh5.gba ] || { echo "  FAIL control ROMs missing"; exit 1; }
 python3 tools/build_patch.py >/dev/null || { echo "  FAIL shipping build"; exit 1; }
 if [ ! -f "$CM_CHECKPOINT" ] || [ "$ROM" -nt "$CM_CHECKPOINT" ]; then
     echo "making the free-roam checkpoint (~5 min)..."
@@ -35,7 +36,7 @@ if [ ! -f "$CM_CHECKPOINT" ] || [ "$ROM" -nt "$CM_CHECKPOINT" ]; then
 fi
 sym() { printf '0x%s' "$(arm-none-eabi-nm build/character_mode.elf | awk -v s="$1" '$3 == s {print $1}')"; }
 QUEUE=$(( $(sym CharacterMode_QueueScriptCb1) | 1 ))
-EXPECT_CASES=21
+EXPECT_CASES=29
 pass=0; fail=0
 ok() { echo "[PASS] $1"; pass=$((pass+1)); }
 bad() { echo "[FAIL] $1"; fail=$((fail+1)); }
@@ -44,10 +45,10 @@ run_case() {  # rom case seed want label [extra env...]
     log=/tmp/ub_bc_$label.log
     env QUEUE_CB1=$QUEUE CASE=$c SEED=$sd WANT_VALUE=$want CM_EXPECT_CHECKS=3 "$@" timeout 300 "$MGBA" \
         --script tools/mgba_scripts/cm_behaviour_cards_test.lua -t "$CM_CHECKPOINT" "$rom" > "$log" 2>&1
-    grep -aoE "CARDS (TIMER [a-z]* [0-9]*|ANGER atk stage [0-9]*|STICKY wild item [0-9]*|EXPLOSION damage [0-9]*)" "$log" | head -1 | sed "s/^CARDS /  $label: /"
+    grep -aoE "CARDS (MAGICPARA moves [0-9]*|MAGICTSPK poisoned [0-9]*|TIMER [a-z]* [0-9]*|ANGER atk stage [0-9]*|STICKY wild item [0-9]*|EXPLOSION damage [0-9]*)" "$log" | head -1 | sed "s/^CARDS /  $label: /"
     grep -aq "CARDS RESULT: PASS" "$log"
 }
-ON=$ROM; C3=build/unbound-cm_nobeh3.gba; C4=build/unbound-cm_nobeh4.gba
+ON=$ROM; C3=build/unbound-cm_nobeh3.gba; C4=build/unbound-cm_nobeh4.gba; C5=build/unbound-cm_nobeh5.gba
 for c in "disable 10 7 4" "taunt 8 6 4" "encore 10 8 3"; do
     set -- $c
     if run_case $ON $1 $2 $3 $1; then ok "$1: timer $3 (seed $2, Gen IV range)"; else bad "$1 (/tmp/ub_bc_$1.log)"; fi
@@ -66,5 +67,15 @@ if run_case $C4 sticky 1 13 sticky_ctl; then ok "control: also 13 (Unbound's Thi
 if run_case $C4 sticky 1 0 sticky_steal ABIL=1 WILD_HP=400; then ok "probe sanity: Thief takes a live no-ability holder's Potion (0)"; else bad "steal sanity (/tmp/ub_bc_sticky_steal.log)"; fi
 if run_case $C4 sticky 1 13 sticky_alive WILD_HP=400; then ok "probe sanity: Sticky Hold blocks Thief while alive (13)"; else bad "alive sanity (/tmp/ub_bc_sticky_alive.log)"; fi
 if run_case $C4 sticky 1 13 sticky_neg ABIL=1 WILD_HP=400; then bad "NEGATIVE CONTROL: a live no-ability holder kept its item"; else ok "negative control: the live no-ability holder asked for 13 fails (want FAIL)"; fi
+# round 5 (2026-12-21): Magic Guard, Gen IV. Paralysed Magic Guard lead: every one of 14 turns uses its move (the roll is skipped);
+# the CM_NO_BEH5 control, and a non-Magic-Guard lead on the shipping ROM, lose turns (11). Toxic Spikes: Magic Guard is not poisoned.
+if run_case $ON magicpara 1 14 magicpara; then ok "Magic Guard: a paralysed lead is never fully paralysed (14 of 14 turns act)"; else bad "magicpara (/tmp/ub_bc_magicpara.log)"; fi
+if run_case $C5 magicpara 1 11 magicpara_ctl; then ok "control: CM_NO_BEH5 loses turns to full paralysis (11)"; else bad "control magicpara (/tmp/ub_bc_magicpara_ctl.log)"; fi
+if run_case $ON magicpara 1 11 magicpara_plain ABIL=1; then ok "probe sanity: a paralysed non-Magic-Guard lead loses turns on the shipping ROM (11)"; else bad "magicpara sanity (/tmp/ub_bc_magicpara_plain.log)"; fi
+if run_case $C5 magicpara 1 14 magicpara_neg; then bad "NEGATIVE CONTROL: the CM_NO_BEH5 ROM never lost a turn"; else ok "negative control: CM_NO_BEH5 asked for 14 fails (want FAIL)"; fi
+if run_case $ON magictspk 1 0 magictspk; then ok "Magic Guard: Toxic Spikes do not poison it (0)"; else bad "magictspk (/tmp/ub_bc_magictspk.log)"; fi
+if run_case $C5 magictspk 1 1 magictspk_ctl; then ok "control: CM_NO_BEH5 poisons a Magic Guard switch-in (1)"; else bad "control magictspk (/tmp/ub_bc_magictspk_ctl.log)"; fi
+if run_case $ON magictspk 1 1 magictspk_plain ABIL=1; then ok "probe sanity: Toxic Spikes still poison a non-Magic-Guard switch-in on the shipping ROM (1)"; else bad "magictspk sanity (/tmp/ub_bc_magictspk_plain.log)"; fi
+if run_case $C5 magictspk 1 0 magictspk_neg; then bad "NEGATIVE CONTROL: the CM_NO_BEH5 ROM spared a Magic Guard switch-in"; else ok "negative control: CM_NO_BEH5 asked for 0 fails (want FAIL)"; fi
 echo "behaviour cards live: $pass passed, $fail failed (want $EXPECT_CASES)"
 [ "$fail" -eq 0 ] && [ $((pass+fail)) -eq "$EXPECT_CASES" ]
