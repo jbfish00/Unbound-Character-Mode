@@ -22,7 +22,7 @@ GBA = 0x08000000
 CARDS = bpatch.load(ROOT / "tools" / "character_mode" / "behaviour_cards.json")
 HACK = CARDS["hack"]
 OUT = {"radicalred": ("radicalred_cm.gba", "radicalred_cm_nobeh.gba"), "unbound": ("unbound-cm.gba", "unbound-cm_nobeh.gba")}
-EXPECT = {"radicalred": 21, "unbound": 30}
+EXPECT = {"radicalred": 21, "unbound": 31}
 G_BATTLE_MOVE_DAMAGE = 0x02023D50
 
 
@@ -244,7 +244,8 @@ def round4(c, h):
 
 # ---------------------------------------------------------------- round 5 (2026-12-21) -------------------------------------
 # Magic Guard, Gen IV (design GEN5.md:126): never fully paralysed, Toxic Spikes do not poison it. Poison / burn moves still do.
-R5 = {"unbound": dict(para=0x089ABA88, tspk=0x08A0EB1A, ptail=0x089ACE55, ttail=0x089C2335, thrash=0x089CC0BC, expl_tbl=0x089A0608, brick=0x08A0A67A)}
+R5 = {"unbound": dict(para=0x089ABA88, tspk=0x08A0EB1A, ptail=0x089ACE55, ttail=0x089C2335, thrash=0x089CC0BC, expl_tbl=0x089A0608, brick=0x08A0A67A,
+                illum_calls=(0x08A0C6A8, 0x08A0CB54, 0x08A332A2, 0x08A33332, 0x08A333B0, 0x08A3341C, 0x08A33490, 0x08A33504, 0x08A33594), illum_acc=0x089A9DC0)}
 
 
 def _magic_guard_stub(r, site, tail, para):
@@ -281,6 +282,23 @@ def round5(c, h):
         return [u16(r, s + 2 * k) for k in range(8)] == [0x78E3, 0x2B3F, 0xD001, 0x2329, 0xE000, 0x2321, 0x4018, 0x4770] \
             and u16(r, a["brick"] + 4) == 0xD101
     c["Brick Break (Gen III)"] = brick
+
+    def illuminate(r):
+        # (a) every caller of the ability-protects-this-stat helper 0x089A96FC now calls ONE wrapper: Illuminate (35) blocks only
+        # stat 6 (accuracy), else bx to the helper; (b) the accuracy calc's Keen Eye `cmp r1,#51; bne` -> a stub that also accepts 35
+        stubs = {bl_target(r, c) for c in a["illum_calls"]}
+        if len(stubs) != 1 or None in stubs:
+            return False
+        sa = stubs.pop()
+        if [u16(r, sa + 2 * k) for k in range(8)] != [0x2823, 0xD103, 0x3906, 0x4248, 0x4148, 0x4770, 0x4A00, 0x4710] \
+                or u32(r, sa + 16) != 0x089A96FD:
+            return False
+        sb = bl_target(r, a["illum_acc"])
+        if sb is None or not (GBA <= sb < GBA + len(r)):
+            return False
+        return [u16(r, sb + 2 * k) for k in range(7)] == [0x2933, 0xD003, 0x2923, 0xD001, 0x4901, 0x4708, 0x4770] \
+            and u32(r, sb + 16) == 0x089A9DC9
+    c["Illuminate (Gen IX)"] = illuminate
 
     def explsub(r):
         # move-effect table [7] -> script: attackcanceler attackstring ppreduce faintifabilitynotdamp; jumpifsecondarystatus TARGET

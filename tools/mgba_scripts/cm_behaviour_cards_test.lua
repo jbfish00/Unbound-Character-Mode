@@ -27,6 +27,9 @@
 --   brick  : (round 5) the lead's Brick Break (280) vs a Ghost-type wild Magikarp (immune) behind Reflect (gSideStatuses[1] 0x02023DE0 bit 0,
 --            timer in gSideTimers 0x02023DE4+12): "BRICK reflect <0|1>" 150 frames after the PP is spent (Gen III: screens break
 --            even when the target is immune). NOGHOST=1: a normal hit (probe sanity). MISS=1: accuracy -6 vs evasion +6.
+--   illum  : (round 5) the lead has Illuminate (ABIL, default 35). Default: the wild Magikarp's four moves are Sand-Attack (28); at t>900
+--            "ILLUM accuracy stage <n>" (6 = unchanged, 5 = lowered). EVA=1: the wild mon's evasion is +6 every frame, the lead Tackles
+--            for 2400 frames and "ILLUM misses <n>" = PP spent - hits (Gen IX: Illuminate ignores boosted evasion).
 -- WANT_VALUE pins the value. Checks: started+ended, value read, value == WANT_VALUE (CM_EXPECT_CHECKS=3).
 local QUEUE = tonumber(os.getenv("QUEUE_CB1"))
 local CASE = os.getenv("CASE") or "taunt"
@@ -37,13 +40,14 @@ local SCRATCH, SLOT, CB1, INBATTLE = 0x0203FD00, 0x0203B764, 0x030030F0, 0x03003
 local MONS, DS, DSZ = 0x02023BE4, 0x02023E0C, 0x1C
 local W = MONS + 0x58
 local OFF = {taunt = 0x13, encore = 0x0E, disable = 0x0B}
-local MOVE = {taunt = 269, encore = 227, disable = 50, anger = 163, sticky = 168, explosion = 150, magicpara = 33, magictspk = 150, thrash = 37, explsub = 153, brick = 280}
-assert(MOVE[CASE], "CASE must be disable, taunt, encore, anger, sticky, explosion, magicpara, magictspk, thrash, explsub or brick")
+local MOVE = {taunt = 269, encore = 227, disable = 50, anger = 163, sticky = 168, explosion = 150, magicpara = 33, magictspk = 150, thrash = 37, explsub = 153, brick = 280, illum = 150}
+assert(MOVE[CASE], "CASE must be disable, taunt, encore, anger, sticky, explosion, magicpara, magictspk, thrash, explsub, brick or illum")
 local function u16(v) return string.char(v & 0xFF, (v >> 8) & 0xFF) end
 local s = string.char(0x79) .. u16(25) .. string.char(50) .. u16(0) .. string.rep("\0", 9)   -- givemon Pikachu L50
 s = s .. string.char(0x79) .. u16(10) .. string.char(5) .. u16(0) .. string.rep("\0", 9)        -- givemon Caterpie L5
 s = s .. string.char(0xB6) .. u16(129) .. string.char(2) .. u16(0)                              -- setwildbattle Magikarp L2
 s = s .. string.char(0xB7, 0x27, 0x02)                                                          -- dowildbattle; waitstate; end
+local illumHits, illumPrev = 0, false
 local f, passes, fails = 0, 0, {}
 local battleAt, endAt, done, result, hitAt, fin = nil, nil, false, nil, nil, false
 local function log(m) console:log("CARDS " .. m) end
@@ -63,7 +67,7 @@ callbacks:add("frame", function()
         local t = f - battleAt
         if t > 60 and t < ((CASE == "magictspk" or CASE == "explsub") and 9000 or 3000) then
             emu:write16(MONS + 0x0C, done and 33 or MOVE[CASE])
-            if (CASE ~= "magicpara" and CASE ~= "thrash" and CASE ~= "explsub" and CASE ~= "brick") or t == 61 then emu:write8(MONS + 0x24, 35) end
+            if (CASE ~= "magicpara" and CASE ~= "thrash" and CASE ~= "explsub" and CASE ~= "brick" and CASE ~= "illum") or t == 61 then emu:write8(MONS + 0x24, 35) end
             if done then emu:write16(W + 0x28, 1); if CASE == "brick" then emu:write8(W + 0x21, 0); emu:write8(W + 0x22, 0) end end                                -- card read: end it fast
             if not done and not hitAt then
                 if CASE == "sticky" then
@@ -76,6 +80,15 @@ callbacks:add("frame", function()
                     if not NOSUB then
                         emu:write32(W + 0x50, emu:read32(W + 0x50) | 0x01000000)         -- STATUS2_SUBSTITUTE
                         emu:write8(DS + DSZ + 0x0A, 200)                                 -- substituteHP
+                    end
+                elseif CASE == "illum" then
+                    emu:write8(MONS + 0x20, tonumber(os.getenv("ABIL") or "35"))
+                    if os.getenv("EVA") then
+                        emu:write16(MONS + 0x0C, 33); emu:write8(W + 0x1F, 12)
+                        if illumPrev and emu:read16(W + 0x28) < 400 then illumHits = illumHits + 1 end
+                        emu:write16(W + 0x28, 400); emu:write16(W + 0x2C, 400); illumPrev = true
+                    else
+                        for i = 0, 3 do emu:write16(W + 0x0C + 2 * i, 28); emu:write8(W + 0x24 + i, 35) end
                     end
                 elseif CASE == "brick" then
                     emu:write16(W + 0x28, 400); emu:write16(W + 0x2C, 400)
@@ -122,6 +135,13 @@ callbacks:add("frame", function()
                 if hitAt and t > hitAt + 120 then
                     result = emu:read16(W + 0x2E); done = true
                     log("STICKY wild item " .. result .. " (lead item " .. emu:read16(MONS + 0x2E) .. ")")
+                end
+            elseif CASE == "illum" then
+                emu:write8(MONS + 0x20, tonumber(os.getenv("ABIL") or "35"))
+                if os.getenv("EVA") then
+                    if t > 2400 then result = (35 - emu:read8(MONS + 0x24)) - illumHits; done = true; log("ILLUM misses " .. result .. " (hits " .. illumHits .. ")") end
+                elseif t > 900 then
+                    result = emu:read8(MONS + 0x1E); done = true; log("ILLUM accuracy stage " .. result)
                 end
             elseif CASE == "brick" then
                 if not hitAt and emu:read8(MONS + 0x24) < 35 then hitAt = t end

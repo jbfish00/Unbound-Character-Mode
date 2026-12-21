@@ -36,7 +36,7 @@ if [ ! -f "$CM_CHECKPOINT" ] || [ "$ROM" -nt "$CM_CHECKPOINT" ]; then
 fi
 sym() { printf '0x%s' "$(arm-none-eabi-nm build/character_mode.elf | awk -v s="$1" '$3 == s {print $1}')"; }
 QUEUE=$(( $(sym CharacterMode_QueueScriptCb1) | 1 ))
-EXPECT_CASES=44
+EXPECT_CASES=51
 pass=0; fail=0
 ok() { echo "[PASS] $1"; pass=$((pass+1)); }
 bad() { echo "[FAIL] $1"; fail=$((fail+1)); }
@@ -45,7 +45,7 @@ run_case() {  # rom case seed want label [extra env...]
     log=/tmp/ub_bc_$label.log
     env QUEUE_CB1=$QUEUE CASE=$c SEED=$sd WANT_VALUE=$want CM_EXPECT_CHECKS=3 "$@" timeout 300 "$MGBA" \
         --script tools/mgba_scripts/cm_behaviour_cards_test.lua -t "$CM_CHECKPOINT" "$rom" > "$log" 2>&1
-    grep -aoE "CARDS (BRICK reflect [0-9]*|EXPLSUB lead alive [0-9]*|THRASH confused [0-9]*|MAGICPARA moves [0-9]*|MAGICTSPK poisoned [0-9]*|TIMER [a-z]* [0-9]*|ANGER atk stage [0-9]*|STICKY wild item [0-9]*|EXPLOSION damage [0-9]*)" "$log" | head -1 | sed "s/^CARDS /  $label: /"
+    grep -aoE "CARDS (ILLUM accuracy stage [0-9]*|ILLUM misses [0-9]*|BRICK reflect [0-9]*|EXPLSUB lead alive [0-9]*|THRASH confused [0-9]*|MAGICPARA moves [0-9]*|MAGICTSPK poisoned [0-9]*|TIMER [a-z]* [0-9]*|ANGER atk stage [0-9]*|STICKY wild item [0-9]*|EXPLOSION damage [0-9]*)" "$log" | head -1 | sed "s/^CARDS /  $label: /"
     grep -aq "CARDS RESULT: PASS" "$log"
 }
 ON=$ROM; C3=build/unbound-cm_nobeh3.gba; C4=build/unbound-cm_nobeh4.gba; C5=build/unbound-cm_nobeh5.gba
@@ -95,5 +95,13 @@ if run_case $C5 brick 1 0 brick_neg; then bad "NEGATIVE CONTROL: the CM_NO_BEH5 
 if run_case $ON brick 1 0 brick_hit NOGHOST=1; then ok "probe sanity: a normal Brick Break hit breaks Reflect (0)"; else bad "brick sanity (/tmp/ub_bc_brick_hit.log)"; fi
 if run_case $ON brick 2 1 brick_miss NOGHOST=1 MISS=1; then ok "a MISSED Brick Break keeps Reflect (1)"; else bad "brick miss (/tmp/ub_bc_brick_miss.log)"; fi
 if run_case $C5 brick 2 1 brick_miss_ctl NOGHOST=1 MISS=1; then ok "control: a missed Brick Break keeps Reflect too (1)"; else bad "brick miss control (/tmp/ub_bc_brick_miss_ctl.log)"; fi
+# Illuminate (Gen IX): accuracy cannot be lowered (stage 6 after four Sand-Attacks vs 5), and the target's +6 evasion is ignored (1 miss vs 4 in 2400 frames, seed 1).
+if run_case $ON illum 1 6 illum_drop; then ok "Illuminate: Sand-Attack cannot lower accuracy (stage 6)"; else bad "illum drop (/tmp/ub_bc_illum_drop.log)"; fi
+if run_case $C5 illum 1 5 illum_drop_ctl; then ok "control: CM_NO_BEH5 lowers it to 5"; else bad "control illum drop (/tmp/ub_bc_illum_drop_ctl.log)"; fi
+if run_case $C5 illum 1 6 illum_drop_neg; then bad "NEGATIVE CONTROL: the CM_NO_BEH5 ROM kept accuracy at 6"; else ok "negative control: CM_NO_BEH5 asked for 6 fails (want FAIL)"; fi
+if run_case $ON illum 1 5 illum_drop_plain ABIL=1; then ok "probe sanity: a non-Illuminate lead is lowered to 5 on the shipping ROM"; else bad "illum drop sanity (/tmp/ub_bc_illum_drop_plain.log)"; fi
+if run_case $ON illum 1 1 illum_eva EVA=1; then ok "Illuminate: +6 evasion is ignored (1 miss)"; else bad "illum eva (/tmp/ub_bc_illum_eva.log)"; fi
+if run_case $C5 illum 1 4 illum_eva_ctl EVA=1; then ok "control: CM_NO_BEH5 misses 4 times against +6 evasion"; else bad "control illum eva (/tmp/ub_bc_illum_eva_ctl.log)"; fi
+if run_case $C5 illum 1 1 illum_eva_neg EVA=1; then bad "NEGATIVE CONTROL: the CM_NO_BEH5 ROM ignored +6 evasion"; else ok "negative control: CM_NO_BEH5 asked for 1 miss fails (want FAIL)"; fi
 echo "behaviour cards live: $pass passed, $fail failed (want $EXPECT_CASES)"
 [ "$fail" -eq 0 ] && [ $((pass+fail)) -eq "$EXPECT_CASES" ]

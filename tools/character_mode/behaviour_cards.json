@@ -478,6 +478,114 @@
    "to": "44f1b9f9",
    "why": "movs r3,#41; ands r0,r3 -> bl stub (r4 = &gBattleCommunication)",
    "round": 5
+  },
+  {
+   "card": "Illuminate (Gen IX)",
+   "kind": "blob",
+   "addr": "0x8b4ea40",
+   "from": "ffffffffffffffffffffffffffffffffffffffff",
+   "to": "232803d10639484248417047004a1047fd969a08",
+   "why": "stat-drop helper wrapper: Illuminate (ability 35) blocks only accuracy loss (stat 6, Keen Eye's rule), else the original helper 0x089A96FC",
+   "round": 5
+  },
+  {
+   "card": "Illuminate (Gen IX)",
+   "kind": "hook",
+   "addr": "0x8a0c6a8",
+   "from": "9df728f8",
+   "to": "42f1caf9",
+   "why": "bl 0x089A96FC (ability-protects-this-stat) -> Illuminate wrapper",
+   "round": 5
+  },
+  {
+   "card": "Illuminate (Gen IX)",
+   "kind": "hook",
+   "addr": "0x8a0cb54",
+   "from": "9cf7d2fd",
+   "to": "41f174ff",
+   "why": "bl 0x089A96FC (ability-protects-this-stat) -> Illuminate wrapper",
+   "round": 5
+  },
+  {
+   "card": "Illuminate (Gen IX)",
+   "kind": "hook",
+   "addr": "0x8a332a2",
+   "from": "76f72bfa",
+   "to": "1bf1cdfb",
+   "why": "bl 0x089A96FC (ability-protects-this-stat) -> Illuminate wrapper",
+   "round": 5
+  },
+  {
+   "card": "Illuminate (Gen IX)",
+   "kind": "hook",
+   "addr": "0x8a33332",
+   "from": "76f7e3f9",
+   "to": "1bf185fb",
+   "why": "bl 0x089A96FC (ability-protects-this-stat) -> Illuminate wrapper",
+   "round": 5
+  },
+  {
+   "card": "Illuminate (Gen IX)",
+   "kind": "hook",
+   "addr": "0x8a333b0",
+   "from": "76f7a4f9",
+   "to": "1bf146fb",
+   "why": "bl 0x089A96FC (ability-protects-this-stat) -> Illuminate wrapper",
+   "round": 5
+  },
+  {
+   "card": "Illuminate (Gen IX)",
+   "kind": "hook",
+   "addr": "0x8a3341c",
+   "from": "76f76ef9",
+   "to": "1bf110fb",
+   "why": "bl 0x089A96FC (ability-protects-this-stat) -> Illuminate wrapper",
+   "round": 5
+  },
+  {
+   "card": "Illuminate (Gen IX)",
+   "kind": "hook",
+   "addr": "0x8a33490",
+   "from": "76f734f9",
+   "to": "1bf1d6fa",
+   "why": "bl 0x089A96FC (ability-protects-this-stat) -> Illuminate wrapper",
+   "round": 5
+  },
+  {
+   "card": "Illuminate (Gen IX)",
+   "kind": "hook",
+   "addr": "0x8a33504",
+   "from": "76f7faf8",
+   "to": "1bf19cfa",
+   "why": "bl 0x089A96FC (ability-protects-this-stat) -> Illuminate wrapper",
+   "round": 5
+  },
+  {
+   "card": "Illuminate (Gen IX)",
+   "kind": "hook",
+   "addr": "0x8a33594",
+   "from": "76f7b2f8",
+   "to": "1bf154fa",
+   "why": "bl 0x089A96FC (ability-protects-this-stat) -> Illuminate wrapper",
+   "round": 5
+  },
+  {
+   "card": "Illuminate (Gen IX)",
+   "kind": "blob",
+   "addr": "0x8b4ea60",
+   "from": "ffffffffffffffffffffffffffffffffffffffff",
+   "to": "332903d0232901d001490847704746c0c99d9a08",
+   "why": "accuracy calc: the Keen Eye `cmp r1,#51; bne` also accepts Illuminate (35): ignores the target's boosted evasion",
+   "round": 5
+  },
+  {
+   "card": "Illuminate (Gen IX)",
+   "kind": "hook",
+   "addr": "0x089a9dc0",
+   "from": "332901d1",
+   "to": "a4f14efe",
+   "why": "cmp r1,#51; bne -> Keen Eye / Illuminate test",
+   "round": 5
   }
  ]
 }
