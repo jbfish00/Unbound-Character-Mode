@@ -194,7 +194,7 @@ local function finish()
     elseif MODE == "evo" then
         H.assertEq("party count", #p, 2)
         H.assertEq("slot 0: Kakuna Lv10 (not family; would evolve at 10)", p[1], 14)
-        H.assertEq("slot 1: Metapod -> Butterfree, the family mon that levelled", p[2], 12)
+        H.assertEq("slot 1: Metapod -> Butterfree with Solo on; control (Solo off): Kakuna leads, Metapod does not level", p[2], ON and 12 or 11)
     elseif MODE == "catch" then
         H.assertEq("caught (party count)", #p, ON and 2 or 1)
         if ON then H.assertEq("Mewtwo merged into slot 1", p[2], 150) end

@@ -72,6 +72,7 @@ one two_off   5 MODE=two SOLO_ON=0
 one white_on  5 MODE=white SOLO_ON=1
 one white_off 5 MODE=white SOLO_ON=0
 one evo_on    3 MODE=evo SOLO_ON=1
+one evo_off   3 MODE=evo SOLO_ON=0
 # scripted egg (2026-12-08, user ruling: eggs go to the PC in Solo)
 one egg_on  1 MODE=gift EGG=1 SOLO_ON=1
 one egg_off 1 MODE=gift EGG=1 SOLO_ON=0
@@ -82,4 +83,4 @@ one eggcopy_off 1 MODE=eggcopy SOLO_ON=0
 one trade_on  2 MODE=trade SOLO_ON=1
 one trade_off 3 MODE=trade SOLO_ON=0
 echo "solo live: $runs runs, $([ $fail = 0 ] && echo 'all pass' || echo 'FAILURES')"
-[ $runs = 21 ] && [ $fail = 0 ]
+[ $runs = 22 ] && [ $fail = 0 ]
