@@ -36,7 +36,7 @@ if [ ! -f "$CM_CHECKPOINT" ] || [ "$ROM" -nt "$CM_CHECKPOINT" ]; then
 fi
 sym() { printf '0x%s' "$(arm-none-eabi-nm build/character_mode.elf | awk -v s="$1" '$3 == s {print $1}')"; }
 QUEUE=$(( $(sym CharacterMode_QueueScriptCb1) | 1 ))
-EXPECT_CASES=29
+EXPECT_CASES=34
 pass=0; fail=0
 ok() { echo "[PASS] $1"; pass=$((pass+1)); }
 bad() { echo "[FAIL] $1"; fail=$((fail+1)); }
@@ -45,7 +45,7 @@ run_case() {  # rom case seed want label [extra env...]
     log=/tmp/ub_bc_$label.log
     env QUEUE_CB1=$QUEUE CASE=$c SEED=$sd WANT_VALUE=$want CM_EXPECT_CHECKS=3 "$@" timeout 300 "$MGBA" \
         --script tools/mgba_scripts/cm_behaviour_cards_test.lua -t "$CM_CHECKPOINT" "$rom" > "$log" 2>&1
-    grep -aoE "CARDS (MAGICPARA moves [0-9]*|MAGICTSPK poisoned [0-9]*|TIMER [a-z]* [0-9]*|ANGER atk stage [0-9]*|STICKY wild item [0-9]*|EXPLOSION damage [0-9]*)" "$log" | head -1 | sed "s/^CARDS /  $label: /"
+    grep -aoE "CARDS (THRASH confused [0-9]*|MAGICPARA moves [0-9]*|MAGICTSPK poisoned [0-9]*|TIMER [a-z]* [0-9]*|ANGER atk stage [0-9]*|STICKY wild item [0-9]*|EXPLOSION damage [0-9]*)" "$log" | head -1 | sed "s/^CARDS /  $label: /"
     grep -aq "CARDS RESULT: PASS" "$log"
 }
 ON=$ROM; C3=build/unbound-cm_nobeh3.gba; C4=build/unbound-cm_nobeh4.gba; C5=build/unbound-cm_nobeh5.gba
@@ -77,5 +77,11 @@ if run_case $ON magictspk 1 0 magictspk; then ok "Magic Guard: Toxic Spikes do n
 if run_case $C5 magictspk 1 1 magictspk_ctl; then ok "control: CM_NO_BEH5 poisons a Magic Guard switch-in (1)"; else bad "control magictspk (/tmp/ub_bc_magictspk_ctl.log)"; fi
 if run_case $ON magictspk 1 1 magictspk_plain ABIL=1; then ok "probe sanity: Toxic Spikes still poison a non-Magic-Guard switch-in on the shipping ROM (1)"; else bad "magictspk sanity (/tmp/ub_bc_magictspk_plain.log)"; fi
 if run_case $C5 magictspk 1 0 magictspk_neg; then bad "NEGATIVE CONTROL: the CM_NO_BEH5 ROM spared a Magic Guard switch-in"; else ok "negative control: CM_NO_BEH5 asked for 0 fails (want FAIL)"; fi
+# Thrash (Gen III, Decision 6 = per move): a MISSED last rampage turn ends with no confusion (seed 2 misses); Petal Dance keeps CFRU's rule.
+if run_case $ON thrash 2 0 thrash; then ok "Thrash: a failed last turn ends the rampage without confusion (0)"; else bad "thrash (/tmp/ub_bc_thrash.log)"; fi
+if run_case $C5 thrash 2 1 thrash_ctl; then ok "control: CM_NO_BEH5 confuses after the failed last turn (1)"; else bad "control thrash (/tmp/ub_bc_thrash_ctl.log)"; fi
+if run_case $C5 thrash 2 0 thrash_neg; then bad "NEGATIVE CONTROL: the CM_NO_BEH5 ROM skipped the confusion"; else ok "negative control: CM_NO_BEH5 asked for 0 fails (want FAIL)"; fi
+if run_case $ON thrash 2 1 petal PETAL=1; then ok "Petal Dance keeps CFRU's rule on the shipping ROM (confused, 1)"; else bad "petal (/tmp/ub_bc_petal.log)"; fi
+if run_case $C5 thrash 2 1 petal_ctl PETAL=1; then ok "control: Petal Dance confused too (1)"; else bad "petal control (/tmp/ub_bc_petal_ctl.log)"; fi
 echo "behaviour cards live: $pass passed, $fail failed (want $EXPECT_CASES)"
 [ "$fail" -eq 0 ] && [ $((pass+fail)) -eq "$EXPECT_CASES" ]

@@ -424,6 +424,24 @@
    "to": "3ff1e1fe",
    "why": "only the Toxic Spikes call site; poison moves still poison Magic Guard (Gen IV)",
    "round": 5
+  },
+  {
+   "card": "Thrash (Gen III)",
+   "kind": "blob",
+   "addr": "0x8b4e920",
+   "from": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "to": "10b4d9040fd509490988252908d1084909782924214206d106490968090302d410bc0549084710bc044908474a3d0202cc3d0202d03d0202c1c09c0831c19c08",
+   "why": "atk49 FATIGUE: for Thrash (move 37) only, a failed LAST rampage turn (gMoveResultFlags & 0x29 or hitmarker UNABLE_TO_USE_MOVE) ends the rampage without confusion; every other move and a successful last turn continue to the original confusion arm (Decision 6: per move)",
+   "round": 5
+  },
+  {
+   "card": "Thrash (Gen III)",
+   "kind": "hook",
+   "addr": "0x89cc0bc",
+   "from": "d90437d5",
+   "to": "82f130fc",
+   "why": "lsls r1,r3,#19; bpl (MULTIPLETURNS test after the lock counter hits 0) -> Thrash stub",
+   "round": 5
   }
  ]
 }

@@ -22,7 +22,7 @@ GBA = 0x08000000
 CARDS = bpatch.load(ROOT / "tools" / "character_mode" / "behaviour_cards.json")
 HACK = CARDS["hack"]
 OUT = {"radicalred": ("radicalred_cm.gba", "radicalred_cm_nobeh.gba"), "unbound": ("unbound-cm.gba", "unbound-cm_nobeh.gba")}
-EXPECT = {"radicalred": 21, "unbound": 27}
+EXPECT = {"radicalred": 21, "unbound": 28}
 G_BATTLE_MOVE_DAMAGE = 0x02023D50
 
 
@@ -244,7 +244,7 @@ def round4(c, h):
 
 # ---------------------------------------------------------------- round 5 (2026-12-21) -------------------------------------
 # Magic Guard, Gen IV (design GEN5.md:126): never fully paralysed, Toxic Spikes do not poison it. Poison / burn moves still do.
-R5 = {"unbound": dict(para=0x089ABA88, tspk=0x08A0EB1A, ptail=0x089ACE55, ttail=0x089C2335)}
+R5 = {"unbound": dict(para=0x089ABA88, tspk=0x08A0EB1A, ptail=0x089ACE55, ttail=0x089C2335, thrash=0x089CC0BC)}
 
 
 def _magic_guard_stub(r, site, tail, para):
@@ -260,6 +260,18 @@ def _magic_guard_stub(r, site, tail, para):
 
 def round5(c, h):
     a = R5[h]
+
+    def thrash(r):
+        # atk49 FATIGUE: `lsls r1,r3,#19; bpl` -> `bl S`; S: tests MULTIPLETURNS, gCurrentMove == 37 (Thrash), a failed move
+        # (gMoveResultFlags & 0x29 / hitmarker bit 19) and falls back to the original arms 0x089CC0C1 (confuse) / 0x089CC131
+        s = bl_target(r, a["thrash"])
+        if s is None or not (GBA <= s < GBA + len(r)):
+            return False
+        body = [u16(r, s + 2 * k) for k in range(20)]
+        lits = [u32(r, s + 2 * k) for k in range(20, 40)]
+        return body[0] == 0xB410 and body[1] == 0x04D9 and 0x2925 in body and 0x2429 in body and 0x0309 in body \
+            and 0x02023D4A in lits and 0x02023DCC in lits and 0x02023DD0 in lits and 0x089CC0C1 in lits and 0x089CC131 in lits
+    c["Thrash (Gen III)"] = thrash
     c["Magic Guard (Gen IV): no full paralysis"] = lambda r: _magic_guard_stub(r, a["para"], a["ptail"], True) \
         and u16(r, a["para"] - 2) == 0x4b3f  # the ldr r3,[pc] feeding the Random thunk is untouched
     c["Magic Guard (Gen IV): Toxic Spikes do not poison"] = lambda r: _magic_guard_stub(r, a["tspk"], a["ttail"], False) \
