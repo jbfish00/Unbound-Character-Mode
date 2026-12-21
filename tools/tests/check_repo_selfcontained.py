@@ -63,6 +63,9 @@ ALLOWED = {'tools/tests/check_repo_selfcontained_negative_test.py': "THIS CHECKE
 
 # path -> why this SIBLING-REPO reference is allowed to survive.
 ALLOWED_SIBLING = {
+    "tools/tests/run_behaviour_cards_e2e.sh":
+        "COMMENT only -- provenance: this runner is a port of Radical Red's "
+        "run_behaviour_cards_e2e.sh. Nothing is read from that repo.",
     "tools/character_mode/port_sibling_sources.py":
         "cross-repo DONOR tool by design: imports Radical Red's "
         "roster_sources.json. Never on the build or verify path.",
