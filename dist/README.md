@@ -70,8 +70,7 @@ game restricted to that character's canon Pokemon.
   species; the Pokemon you actually receive (and its "received!" text)
   is your character's starter.
 - Your overworld sprite follows your character while walking and running
-  (Red, Leaf, Ethan and Lyra use Unbound's own costumes; characters with no
-  overworld art, e.g. Brendan and May, keep the normal player). On a bike,
+  (all 193 characters; Red, Leaf, Ethan and Lyra use Unbound's own costumes). On a bike,
   surfing, fishing or underwater you look like the normal Unbound player.
   Most characters run with their walk cycle.
   The trainer card and battle back-sprite stay the normal Unbound player art.

@@ -44,8 +44,8 @@ Mode does).
   CFRU flags keep the whole party. If no family member in the party can fight, a battle uses the whole party (as
   normal) rather than starting with nothing to send out.
 - Battle-only forms (Megas, Gigantamax, Primal and the forms a battle switches) can't be picked.
-- Character Mode is off in a Solo save. Everything that applies to every save still does (EXP rate, Extras, HMs from
-  the bag, free tutors).
+- Character Mode is off in a Solo save. Everything that applies to every save still does (EXP rate, Extras, free tutors).
+  The "HMs from the bag" rule and the evolution items in Marts are for Character Mode only.
 
 Gifts to the PC (2026-12-08, user ruling): scripted eggs (`giveegg`) and every `givemon` already went through
 GiveMonToPlayer's gate. A Daycare egg (GiveEggFromDaycare's own Memcpy into party slot 5) is boxed instead, and an
