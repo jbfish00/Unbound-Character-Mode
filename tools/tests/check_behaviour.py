@@ -194,11 +194,6 @@ def round3(c, h):
         return s is not None and u16(r, s) == 0x7830 and ldr_lit(r, s + 2) == a["maxhp"] and ldr_lit(r, s + 8) == a["sun"][1] | 1
     c["Moonlight / Morning Sun / Synthesis (Gen II)"] = sun
 
-    def flail(r):
-        mul, cmps = a["flail"]
-        return u16(r, mul) == 0x2240 and [u16(r, x) & 0xFF for x in cmps] == [5, 12, 21, 42] \
-            and all(u16(r, x) & 0xFF00 == 0x2800 for x in cmps)
-    c["Flail / Reversal (Gen IV)"] = flail
     if a["moody"]:
         c["Moody (Gen V-VII)"] = lambda r: all(u16(r, x) == 0x2108 for x in a["moody"])
 
@@ -209,6 +204,13 @@ def round3(c, h):
 # Radical Red Explosion / Self-Destruct (OLD_EXPLOSION_BOOST: 0x09085DAC halves Defense for moves 120 / 153).
 R4 = {"unbound": dict(sh=(0x08A0A846, 0x08A0A78C, 0x08A0A918), ap=(0x089A84C0, 0x089A58A0, 7), ex=0x089D21BA),
       "radicalred": dict(sh=(0x090BD0FE, 0x090BD06A, 0x090BD1B4), ap=(0x0905E8C2, 0x0905BFAC, 6), ex=None)}
+
+
+def flail_native(r, h):
+    """Flail / Reversal keep the hack's own HP bands (user 2026-12-21: the Gen IV bands card was undone, it was a slight
+    nerf): power index = 48 * HP / max HP, bands <= 4 / 9 / 16 / 32."""
+    mul, cmps = R3[h]["flail"]
+    return u16(r, mul) == 0x2230 and [u16(r, x) for x in cmps] == [0x2804, 0x2809, 0x2810, 0x2820]
 
 
 def round4(c, h):
@@ -316,6 +318,21 @@ def round5(c, h):
         ok = ok and r[sub + 33 - GBA] == 0x1D and r[sub + 43 - GBA] == 0x28 and u32(r, sub + 44) == 0x081D694A
         return ok and r[faint - GBA:faint - GBA + 3] == b"\x79\x3a\x28" and u32(r, faint + 3) == 0x081D694A
     c["Explosion / Self-Destruct (Gen I): Substitute"] = explsub
+    def trap(r):
+        # one shared IsTrappedByAbility 0x089A97C4 (no Ghost / Shed Shell exit, no Shadow Tag self test); the party menu, the AI
+        # escape check and RUN each still reach their ability checks for a Ghost, then free it of everything else
+        want = {0x08A0E098: ([0x2800, 0xD000, 0x4770, 0x2300], 0x08A0E0C1), 0x08A2E0F2: ([0x2800, 0xD112, 0x2E00, 0xD10C, 0xB500], 0x08A2E13F),
+                0x08A2E172: ([0xB500, 0x0020], None), 0x089DD2EE: ([0xB500, 0x7828, 0x2107], 0x089DD2A1)}
+        for site, (head, lit) in want.items():
+            s_ = bl_target(r, site)
+            if s_ is None or not (GBA <= s_ < GBA + len(r) - 64) or [u16(r, s_ + 2 * k) for k in range(len(head))] != head:
+                return False
+            if lit and lit not in [u32(r, s_ + 2 * k) for k in range(30)]:
+                return False
+        f_ = bl_target(r, 0x08A2E172)
+        return u32(r, 0x089A97CA) == 0x46C02001 and u16(r, 0x089A97EE) == 0x2001 and u32(r, 0x089DD2D8) == 0x46C02400 \
+            and bl_target(r, f_ + 4) == 0x089C113C and bl_target(r, f_ + 12) == 0x089C1394
+    c["Arena Trap / Magnet Pull / Shadow Tag (Gen III)"] = trap
     c["Magic Guard (Gen IV): no full paralysis"] = lambda r: _magic_guard_stub(r, a["para"], a["ptail"], True) \
         and u16(r, a["para"] - 2) == 0x4b3f  # the ldr r3,[pc] feeding the Random thunk is untouched
     c["Magic Guard (Gen IV): Toxic Spikes do not poison"] = lambda r: _magic_guard_stub(r, a["tspk"], a["ttail"], False) \
@@ -411,6 +428,17 @@ def main():
     if len(checks) != EXPECT[HACK]:
         fails.append("decoder count %d, want %d" % (len(checks), EXPECT[HACK]))
     print("decoders %d (want %d)" % (len(checks), EXPECT[HACK]))
+    # native pin, one tamper per site: the undone card's own bytes must fail it
+    mul, cmps = R3[HACK]["flail"]
+    old = [(mul, 0x40)] + list(zip(cmps, (5, 12, 21, 42)))
+    caught = 0
+    for x, v in old:
+        t = bytearray(shipped); t[x - GBA] = v
+        caught += not flail_native(t, HACK)
+    ok = flail_native(shipped, HACK) and flail_native(control, HACK) and caught == len(old) == 5
+    print(("PASS" if ok else "FAIL"), "native pin: Flail / Reversal keep the hack's own HP bands (tampers caught %d/5)" % caught)
+    if not ok:
+        fails.append("Flail / Reversal native pin")
     if HACK == "unbound":
         # native, no edit: Howl's Gen VIII partner boost = BS_010's `jumpifhalfword gCurrentMove == MOVE_HOWL (0x150) -> partner script
         # 0x08967C1F` at 0x08967BD8 (move-effect table[10] -> 0x08967BC4); pinned so a later edit can't drop it unseen.

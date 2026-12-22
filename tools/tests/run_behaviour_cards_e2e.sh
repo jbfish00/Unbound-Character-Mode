@@ -36,7 +36,7 @@ if [ ! -f "$CM_CHECKPOINT" ] || [ "$ROM" -nt "$CM_CHECKPOINT" ]; then
 fi
 sym() { printf '0x%s' "$(arm-none-eabi-nm build/character_mode.elf | awk -v s="$1" '$3 == s {print $1}')"; }
 QUEUE=$(( $(sym CharacterMode_QueueScriptCb1) | 1 ))
-EXPECT_CASES=51
+EXPECT_CASES=74
 pass=0; fail=0
 ok() { echo "[PASS] $1"; pass=$((pass+1)); }
 bad() { echo "[FAIL] $1"; fail=$((fail+1)); }
@@ -45,10 +45,21 @@ run_case() {  # rom case seed want label [extra env...]
     log=/tmp/ub_bc_$label.log
     env QUEUE_CB1=$QUEUE CASE=$c SEED=$sd WANT_VALUE=$want CM_EXPECT_CHECKS=3 "$@" timeout 300 "$MGBA" \
         --script tools/mgba_scripts/cm_behaviour_cards_test.lua -t "$CM_CHECKPOINT" "$rom" > "$log" 2>&1
-    grep -aoE "CARDS (ILLUM accuracy stage [0-9]*|ILLUM misses [0-9]*|BRICK reflect [0-9]*|EXPLSUB lead alive [0-9]*|THRASH confused [0-9]*|MAGICPARA moves [0-9]*|MAGICTSPK poisoned [0-9]*|TIMER [a-z]* [0-9]*|ANGER atk stage [0-9]*|STICKY wild item [0-9]*|EXPLOSION damage [0-9]*)" "$log" | head -1 | sed "s/^CARDS /  $label: /"
+    grep -aoE "CARDS (SWITCH trapped [0-9]*|RUN trapped [0-9]*|INTREPID second entry stage [0-9]*|ILLUM accuracy stage [0-9]*|ILLUM misses [0-9]*|BRICK reflect [0-9]*|EXPLSUB lead alive [0-9]*|THRASH confused [0-9]*|MAGICPARA moves [0-9]*|MAGICTSPK poisoned [0-9]*|TIMER [a-z]* [0-9]*|ANGER atk stage [0-9]*|STICKY wild item [0-9]*|EXPLOSION damage [0-9]*)" "$log" | head -1 | sed "s/^CARDS /  $label: /"
     grep -aq "CARDS RESULT: PASS" "$log"
 }
-ON=$ROM; C3=build/unbound-cm_nobeh3.gba; C4=build/unbound-cm_nobeh4.gba; C5=build/unbound-cm_nobeh5.gba
+ON=$ROM; C3=build/unbound-cm_nobeh3.gba; C4=build/unbound-cm_nobeh4.gba; C5=build/unbound-cm_nobeh5.gba; IS=build/unbound-cm_intrepid.gba; DS=build/unbound-cm_dauntless.gba
+# Intrepid Sword 0xEE / Dauntless Shield 0xEF test ROMs: Caterpie's three ability slots (gBaseStats, pointer at 0x080001BC, +22/23/26)
+python3 - <<'PY' || { echo "  FAIL intrepid / dauntless test ROMs"; exit 1; }
+import struct
+r = bytearray(open("build/unbound-cm.gba", "rb").read())
+a = struct.unpack_from("<I", r, 0x1BC)[0] - 0x08000000 + 10 * 28
+assert r[a:a + 8] == bytes([45, 30, 35, 45, 20, 20, 6, 6]), "not Caterpie"
+for tag, ab in (("intrepid", 0xEE), ("dauntless", 0xEF)):
+    for o in (22, 23, 26):
+        r[a + o] = ab
+    open("build/unbound-cm_%s.gba" % tag, "wb").write(r)
+PY
 for c in "disable 10 7 4" "taunt 8 6 4" "encore 10 8 3"; do
     set -- $c
     if run_case $ON $1 $2 $3 $1; then ok "$1: timer $3 (seed $2, Gen IV range)"; else bad "$1 (/tmp/ub_bc_$1.log)"; fi
@@ -103,5 +114,27 @@ if run_case $ON illum 1 5 illum_drop_plain ABIL=1; then ok "probe sanity: a non-
 if run_case $ON illum 1 1 illum_eva EVA=1; then ok "Illuminate: +6 evasion is ignored (1 miss)"; else bad "illum eva (/tmp/ub_bc_illum_eva.log)"; fi
 if run_case $C5 illum 1 4 illum_eva_ctl EVA=1; then ok "control: CM_NO_BEH5 misses 4 times against +6 evasion"; else bad "control illum eva (/tmp/ub_bc_illum_eva_ctl.log)"; fi
 if run_case $C5 illum 1 1 illum_eva_neg EVA=1; then bad "NEGATIVE CONTROL: the CM_NO_BEH5 ROM ignored +6 evasion"; else ok "negative control: CM_NO_BEH5 asked for 1 miss fails (want FAIL)"; fi
+# Arena Trap / Magnet Pull / Shadow Tag (Gen III): Ghost types and Shadow Tag holders are trapped like any other, switching and running.
+tcase() {  # rom case want label text [env...]
+    local rom=$1 c=$2 want=$3 label=$4 text=$5; shift 5
+    if run_case $rom $c 1 $want $label "$@"; then ok "$text ($want)"; else bad "$label (/tmp/ub_bc_$label.log)"; fi
+}
+for c in switch run; do
+    tcase $ON $c 1 ${c}_shadow "$c: Shadow Tag traps a Shadow Tag lead" TRAP=shadow
+    tcase $C5 $c 0 ${c}_shadow_ctl "control: CM_NO_BEH5 lets it $c" TRAP=shadow
+    tcase $ON $c 1 ${c}_arena "$c: Arena Trap traps a Ghost-typed lead" TRAP=arena
+    tcase $C5 $c 0 ${c}_arena_ctl "control: CM_NO_BEH5 lets the Ghost $c" TRAP=arena
+    tcase $C5 $c 1 ${c}_plain "probe sanity: Shadow Tag traps a plain lead on the control too" TRAP=plain
+    tcase $ON $c 0 ${c}_free "probe sanity: with nothing trapping, $c works on the shipping ROM" TRAP=free
+    tcase $ON $c 0 ${c}_meanlook "sanity (not this card): a Ghost lead still gets out of Mean Look" TRAP=meanlook
+    tcase $ON $c 1 ${c}_meanlook_plain "sanity (not this card): Mean Look holds a plain lead" TRAP=meanlook_plain
+    if run_case $C5 $c 1 1 ${c}_neg TRAP=shadow; then bad "NEGATIVE CONTROL: the CM_NO_BEH5 ROM trapped a Shadow Tag lead ($c)"; else ok "negative control: CM_NO_BEH5 asked for 1 fails (want FAIL)"; fi
+done
+tcase $ON run 0 run_runaway "Run Away still flees from Shadow Tag" TRAP=plain RUNAWAY=1
+# Intrepid Sword / Dauntless Shield: native, every entry (no once-per-battle flag). Second entry of Caterpie.
+tcase $IS intrepid 7 intrepid "Intrepid Sword: +1 Attack on the second entry too"
+tcase $DS intrepid 7 dauntless "Dauntless Shield: +1 Defense on the second entry too" STAT=def
+tcase $ON intrepid 6 intrepid_plain "probe sanity: an unpatched Caterpie stays at 6"
+if run_case $ON intrepid 1 7 intrepid_neg; then bad "NEGATIVE CONTROL: the unpatched Caterpie got +1"; else ok "negative control: unpatched asked for 7 fails (want FAIL)"; fi
 echo "behaviour cards live: $pass passed, $fail failed (want $EXPECT_CASES)"
 [ "$fail" -eq 0 ] && [ $((pass+fail)) -eq "$EXPECT_CASES" ]

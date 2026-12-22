@@ -30,6 +30,14 @@
 --   illum  : (round 5) the lead has Illuminate (ABIL, default 35). Default: the wild Magikarp's four moves are Sand-Attack (28); at t>900
 --            "ILLUM accuracy stage <n>" (6 = unchanged, 5 = lowered). EVA=1: the wild mon's evasion is +6 every frame, the lead Tackles
 --            for 2400 frames and "ILLUM misses <n>" = PP spent - hits (Gen IX: Illuminate ignores boosted evasion).
+--   switch : (round 5) the player tries to switch to Caterpie whenever the battle menu is up. TRAP=shadow (both have Shadow Tag 23),
+--            arena (Ghost-typed lead vs Arena Trap 71), meanlook (Ghost-typed lead, STATUS2_ESCAPE_PREVENTION 0x04000000), plain (no-ability
+--            lead vs Shadow Tag), free (nothing): "SWITCH trapped <0|1>" (1 = the lead is still Pikachu at t=2400).
+--   run    : (round 5) the same TRAP cases, but the player picks RUN: "RUN trapped <0|1>" (0 = the battle ended). RUNAWAY=1: the lead has
+--            Run Away (50). Unbound's RUN, unlike Radical Red's, does test the trapping abilities.
+--   intrepid : (round 5) on build/unbound-cm_intrepid.gba / _dauntless.gba (Caterpie's ability slots = 0xEE / 0xEF; the runner writes them)
+--            the player switches Pikachu -> Caterpie -> Pikachu -> Caterpie; "INTREPID second entry stage <n>" (Attack, STAT=def: Defense),
+--            300 frames after the second entry (native, no once-per-battle flag: 7).
 -- WANT_VALUE pins the value. Checks: started+ended, value read, value == WANT_VALUE (CM_EXPECT_CHECKS=3).
 local QUEUE = tonumber(os.getenv("QUEUE_CB1"))
 local CASE = os.getenv("CASE") or "taunt"
@@ -40,8 +48,12 @@ local SCRATCH, SLOT, CB1, INBATTLE = 0x0203FD00, 0x0203B764, 0x030030F0, 0x03003
 local MONS, DS, DSZ = 0x02023BE4, 0x02023E0C, 0x1C
 local W = MONS + 0x58
 local OFF = {taunt = 0x13, encore = 0x0E, disable = 0x0B}
-local MOVE = {taunt = 269, encore = 227, disable = 50, anger = 163, sticky = 168, explosion = 150, magicpara = 33, magictspk = 150, thrash = 37, explsub = 153, brick = 280, illum = 150}
-assert(MOVE[CASE], "CASE must be disable, taunt, encore, anger, sticky, explosion, magicpara, magictspk, thrash, explsub, brick or illum")
+local MOVE = {taunt = 269, encore = 227, disable = 50, anger = 163, sticky = 168, explosion = 150, magicpara = 33, magictspk = 150, thrash = 37, explsub = 153, brick = 280, illum = 150, switch = 150, run = 150, intrepid = 150}
+assert(MOVE[CASE], "CASE must be disable, taunt, encore, anger, sticky, explosion, magicpara, magictspk, thrash, explsub, brick, illum, switch, run or intrepid")
+local MENU = CASE == "switch" or CASE == "run" or CASE == "intrepid"
+local TRAP = os.getenv("TRAP") or "shadow"
+local B, RIGHT, LEFT, UP, DOWN = 1, 4, 5, 6, 7
+local pmAt, doneAt, lastSp, entryAt, entries, STOFF = nil, nil, nil, nil, 0, (os.getenv("STAT") == "def" and 0x1A or 0x19)
 local function u16(v) return string.char(v & 0xFF, (v >> 8) & 0xFF) end
 local s = string.char(0x79) .. u16(25) .. string.char(50) .. u16(0) .. string.rep("\0", 9)   -- givemon Pikachu L50
 s = s .. string.char(0x79) .. u16(10) .. string.char(5) .. u16(0) .. string.rep("\0", 9)        -- givemon Caterpie L5
@@ -65,10 +77,21 @@ callbacks:add("frame", function()
     if not battleAt and f > 10 and inb then battleAt = f; emu:write32(0x03005000, SEED); log("battle at frame " .. f) end
     if battleAt and not endAt then
         local t = f - battleAt
-        if t > 60 and t < ((CASE == "magictspk" or CASE == "explsub") and 9000 or 3000) then
+        if t > 60 and t < ((CASE == "magictspk" or CASE == "explsub" or MENU) and 9000 or 3000) then
             emu:write16(MONS + 0x0C, done and 33 or MOVE[CASE])
             if (CASE ~= "magicpara" and CASE ~= "thrash" and CASE ~= "explsub" and CASE ~= "brick" and CASE ~= "illum") or t == 61 then emu:write8(MONS + 0x24, 35) end
             if done then emu:write16(W + 0x28, 1); if CASE == "brick" then emu:write8(W + 0x21, 0); emu:write8(W + 0x22, 0) end end                                -- card read: end it fast
+            if done and MENU then for i = 0, 3 do emu:write16(MONS + 0x0C + 2 * i, 33); emu:write8(MONS + 0x24 + i, 35) end end
+            if not done and MENU then
+                emu:write16(W + 0x28, 400); emu:write16(W + 0x2C, 400)
+                for i = 0, 3 do emu:write16(W + 0x0C + 2 * i, 150); emu:write8(W + 0x24 + i, 35) end   -- wild: Splash only
+                if CASE ~= "intrepid" and emu:read16(MONS) == 25 then
+                    emu:write8(MONS + 0x20, TRAP == "shadow" and 23 or (os.getenv("RUNAWAY") and 50 or 1))
+                    emu:write8(W + 0x20, (TRAP == "shadow" or TRAP == "plain") and 23 or (TRAP == "arena" and 71 or 1))
+                    if TRAP == "arena" or TRAP == "meanlook" then emu:write8(MONS + 0x21, 7); emu:write8(MONS + 0x22, 7) end
+                    if TRAP == "meanlook" or TRAP == "meanlook_plain" then emu:write32(MONS + 0x50, emu:read32(MONS + 0x50) | 0x04000000) end
+                end
+            end
             if not done and not hitAt then
                 if CASE == "sticky" then
                     emu:write8(W + 0x20, tonumber(os.getenv("ABIL") or "60")); emu:write16(W + 0x2E, 13); emu:write16(MONS + 0x2E, 0)
@@ -136,6 +159,20 @@ callbacks:add("frame", function()
                     result = emu:read16(W + 0x2E); done = true
                     log("STICKY wild item " .. result .. " (lead item " .. emu:read16(MONS + 0x2E) .. ")")
                 end
+            elseif CASE == "switch" then
+                if emu:read16(MONS) ~= 25 then
+                    result = 0; done = true; doneAt = t; log("SWITCH trapped 0 (" .. TRAP .. ") species " .. emu:read16(MONS) .. " at t=" .. t)
+                elseif t > 2400 then result = 1; done = true; doneAt = t; log("SWITCH trapped 1 (" .. TRAP .. ")") end
+            elseif CASE == "run" then
+                if t > 120 and not inb then result = 0; done = true; doneAt = t; log("RUN trapped 0 (" .. TRAP .. ") at t=" .. t)
+                elseif t > 2400 then result = 1; done = true; doneAt = t; log("RUN trapped 1 (" .. TRAP .. ")") end
+            elseif CASE == "intrepid" then
+                local sp = emu:read16(MONS)
+                if sp ~= lastSp then lastSp = sp; entryAt = t; if sp == 10 then entries = entries + 1 end end
+                if sp == 10 and t == entryAt + 300 then
+                    log(string.format("INTREPID entry %d stage %d (ability %d)", entries, emu:read8(MONS + STOFF), emu:read8(MONS + 0x20)))
+                    if entries >= 2 then result = emu:read8(MONS + STOFF); done = true; doneAt = t; log("INTREPID second entry stage " .. result) end
+                end
             elseif CASE == "illum" then
                 emu:write8(MONS + 0x20, tonumber(os.getenv("ABIL") or "35"))
                 if os.getenv("EVA") then
@@ -197,7 +234,25 @@ callbacks:add("frame", function()
         if (CASE == "magictspk" or CASE == "explsub") and emu:read16(MONS) == 25 and emu:read16(MONS + 0x28) == 0 then   -- fainted lead: party menu, Right to slot 2
             if t % 400 == 20 then emu:addKey(4) elseif t % 400 == 28 then emu:clearKey(4) end
         end
-        if t % 40 == 0 then emu:addKey(A) elseif t % 40 == 8 then emu:clearKey(A) end
+        if MENU and doneAt and t < doneAt + 400 then                        -- back out of the party menu, cursor to FIGHT
+            for i, k in ipairs({B, UP, LEFT}) do
+                if t % 60 == 20 * (i - 1) then emu:addKey(k) elseif t % 60 == 20 * (i - 1) + 8 then emu:clearKey(k) end
+            end
+            emu:clearKey(A)
+        elseif MENU and not done then
+            if emu:read32(0x030030F4) == 0x0811EBA1 then                       -- CB2_UpdatePartyMenu: Right to slot 2, A, A, then B
+                pmAt = pmAt or t
+                for at, k in pairs({[30] = RIGHT, [70] = A, [110] = A, [300] = B, [340] = B, [380] = B}) do
+                    if t - pmAt == at then emu:addKey(k) elseif t - pmAt == at + 8 then emu:clearKey(k) end
+                end
+            else      -- action menu: B first (leaves the move menu if A landed on FIGHT), then POKeMON = Down + Left, RUN = Down + Right
+                pmAt = nil
+                local m = t % 200
+                for at, k in pairs({[0] = B, [30] = DOWN, [60] = CASE == "run" and RIGHT or LEFT, [90] = A}) do
+                    if m == at then emu:addKey(k) elseif m == at + 8 then emu:clearKey(k) end
+                end
+            end
+        elseif t % 40 == 0 then emu:addKey(A) elseif t % 40 == 8 then emu:clearKey(A) end
         if t > 120 and not inb then endAt = f; emu:clearKey(A) end
     end
     if not fin and ((endAt and f == endAt + 30) or f == 12000) then

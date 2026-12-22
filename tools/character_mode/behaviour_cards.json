@@ -291,51 +291,6 @@
    "round": 3
   },
   {
-   "card": "Flail / Reversal (Gen IV)",
-   "kind": "imm",
-   "addr": "0x089d1278",
-   "from": "3022",
-   "to": "4022",
-   "why": "48 -> 64",
-   "round": 3
-  },
-  {
-   "card": "Flail / Reversal (Gen IV)",
-   "kind": "imm",
-   "addr": "0x089d129a",
-   "from": "0428",
-   "to": "0528",
-   "why": "band <= 4 -> <= 5",
-   "round": 3
-  },
-  {
-   "card": "Flail / Reversal (Gen IV)",
-   "kind": "imm",
-   "addr": "0x089d12a2",
-   "from": "0928",
-   "to": "0c28",
-   "why": "band <= 9 -> <= 12",
-   "round": 3
-  },
-  {
-   "card": "Flail / Reversal (Gen IV)",
-   "kind": "imm",
-   "addr": "0x089d12aa",
-   "from": "1028",
-   "to": "1528",
-   "why": "band <= 16 -> <= 21",
-   "round": 3
-  },
-  {
-   "card": "Flail / Reversal (Gen IV)",
-   "kind": "imm",
-   "addr": "0x089d12b0",
-   "from": "2028",
-   "to": "2a28",
-   "why": "band <= 32 -> <= 42",
-   "round": 3
-  },
-  {
    "card": "Sticky Hold (Gen III-IV)",
    "kind": "inplace",
    "addr": "0x08a0a846",
@@ -585,6 +540,78 @@
    "from": "332901d1",
    "to": "a4f14efe",
    "why": "cmp r1,#51; bne -> Keen Eye / Illuminate test",
+   "round": 5
+  },
+  {
+   "card": "Arena Trap / Magnet Pull / Shadow Tag (Gen III)",
+   "kind": "inplace",
+   "addr": "0x089a97ca",
+   "from": "17f0b7fc",
+   "to": "0120c046",
+   "why": "IsTrappedByAbility: no CanBeTrapped (Ghost / Shed Shell) exit",
+   "round": 5
+  },
+  {
+   "card": "Arena Trap / Magnet Pull / Shadow Tag (Gen III)",
+   "kind": "inplace",
+   "addr": "0x089a97ee",
+   "from": "1738",
+   "to": "0120",
+   "why": "IsTrappedByAbility: Shadow Tag traps Shadow Tag holders",
+   "round": 5
+  },
+  {
+   "card": "Arena Trap / Magnet Pull / Shadow Tag (Gen III)",
+   "kind": "blob",
+   "addr": "0x08b4ea80",
+   "from": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "to": "002800d07047002300490847c1e0a008002812d1002e0cd100b558206043084b1b5c322b08d0200072f61cfa252803d008bc00230348004700bd034b18470000043c02023fe1a208fbe0a20800b5200072f634fb002801d072f65cfc00bdc04600b52878072170f6f9fe002802d158202a7800bd08bc014b18470000a1d29d08",
+   "why": "TRAP2 (party menu), TRAP3 + TRAPF (AI escape check), RUNG (RUN): source behaviour_all/CFRU_ROUND5_UB_TRAP.s",
+   "round": 5
+  },
+  {
+   "card": "Arena Trap / Magnet Pull / Shadow Tag (Gen III)",
+   "kind": "hook",
+   "addr": "0x08a0e098",
+   "from": "002831d0",
+   "to": "40f1f2fc",
+   "why": "party-menu switch: a Ghost / Shed Shell mon still runs the three ability checks (Mean Look etc. stay skipped)",
+   "round": 5
+  },
+  {
+   "card": "Arena Trap / Magnet Pull / Shadow Tag (Gen III)",
+   "kind": "hook",
+   "addr": "0x08a2e0f2",
+   "from": "002801d1",
+   "to": "20f1cdfc",
+   "why": "AI escape check: ability checks before the Ghost / Shed Shell free; Run Away / can-always-run item still flee",
+   "round": 5
+  },
+  {
+   "card": "Arena Trap / Magnet Pull / Shadow Tag (Gen III)",
+   "kind": "hook",
+   "addr": "0x08a2e172",
+   "from": "93f70ff9",
+   "to": "20f1abfc",
+   "why": "AI escape check: a Ghost / Shed Shell mon stays free of Fairy Lock",
+   "round": 5
+  },
+  {
+   "card": "Arena Trap / Magnet Pull / Shadow Tag (Gen III)",
+   "kind": "inplace",
+   "addr": "0x089dd2d8",
+   "from": "041ee1d1",
+   "to": "0024c046",
+   "why": "RUN: a Ghost no longer returns 'can flee' before the opposing-ability loop",
+   "round": 5
+  },
+  {
+   "card": "Arena Trap / Magnet Pull / Shadow Tag (Gen III)",
+   "kind": "hook",
+   "addr": "0x089dd2ee",
+   "from": "58202a78",
+   "to": "71f1f7fb",
+   "why": "RUN: after the ability loop a Ghost is free (Mean Look, roots, Fairy Lock)",
    "round": 5
   }
  ]

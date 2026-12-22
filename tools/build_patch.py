@@ -501,7 +501,10 @@ def free_tutors(rom):
     for gate, ask in FT_HS_GATES:
         o = gate - ROM_BASE
         assert rom[o:o + 3] == b"\x47\x6f\x00" and rom[o + 5] == 0x21 and rom[o + 10] == 0x06, "Heart Scale gate %08X" % gate
-        rom[o:o + 17] = b"\x05" + struct.pack("<I", ask) + b"\x00" * 12
+        # the gate is 16 bytes; byte 17 is the next command: the ask's own loadword (0x0F; 2026-10-17..12-21 it was
+        # blanked, so no lesson) or, after the Maniac's first gate, a goto (0x05)
+        assert rom[o + 16] == (0x0F if gate + 16 == ask else 0x05), "Heart Scale gate %08X: not 16 bytes" % gate
+        rom[o:o + 16] = b"\x05" + struct.pack("<I", ask) + b"\x00" * 11
     for pay, choose in FT_HS_PAYS:
         o = pay - ROM_BASE
         assert rom[o:o + 5] == bytes.fromhex("456f000100") and rom[o + 5] == 0x0F, "Heart Scale payment %08X" % pay
@@ -1565,7 +1568,7 @@ def main():
         # Legacy TM / tutor compat + egg moves (user rulings 2026-11-28): ../cfru-kit/tools/cfru_compat.py, rows
         # tools/character_mode/legacy_compat.json (= LEGACY_COMPAT_MANIFEST.json "unbound"); egg table into the Legacy blob
         # after the learnset lists. CM_NO_COMPAT=1 builds the control (build/unbound-cm_nocompat.gba = the previous release
-        # 6094cb7a; .sha1 and BPS left alone).
+        # 5f73de0c; .sha1 and BPS left alone).
         if os.environ.get("CM_NO_COMPAT") == "1":
             out = os.path.join(BUILD, "unbound-cm_nocompat.gba")
             with open(out, "wb") as f:
@@ -1580,7 +1583,7 @@ def main():
               "%(egg_table)s, longest %(egg_longest)d" % _cp)
         # Legacy FORM / Mega stat tier (2026-11-29): cfru_legacy.apply_forms(), rows tools/character_mode/legacy_forms.json
         # (= LEGACY_FORMS_MANIFEST.json "unbound"). CM_NO_LEGACY_FORMS=1 builds the control (build/unbound-cm_noforms.gba =
-        # the previous release 27036220; .sha1 and BPS left alone).
+        # the previous release 7c263967; .sha1 and BPS left alone).
         if os.environ.get("CM_NO_LEGACY_FORMS") == "1":
             out = os.path.join(BUILD, "unbound-cm_noforms.gba")
             with open(out, "wb") as f:
@@ -1591,7 +1594,7 @@ def main():
         print("legacy forms: %(form_stats)d form-tier stats on %(form_slots)d slots" % _fm)
         # Legacy MOVE EFFECTS tier (2026-11-30, user ruling: the recommended verdicts): cfru_legacy.apply_effects(), rows
         # tools/character_mode/legacy_effects.json. CM_NO_LEGACY_EFFECTS=1 builds the control (build/unbound-cm_noeffects.gba
-        # = the previous release b7d3f991; .sha1 and BPS left alone). Older controls return before this point.
+        # = the previous release ebcd9ddd; .sha1 and BPS left alone). Older controls return before this point.
         if os.environ.get("CM_NO_LEGACY_EFFECTS") == "1":
             out = os.path.join(BUILD, "unbound-cm_noeffects.gba")
             with open(out, "wb") as f:
