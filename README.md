@@ -81,9 +81,8 @@ only its family can battle or gain EXP, every wild catch succeeds, and gifts go 
   your character's roster, level-matched the same way. Filtered by the Pokédex
   so each is offered until caught; a roster that is *entirely* legendary keeps
   them repeatable, so those characters always have something to catch. 92 of
-  the 193 selectable characters have at least one legendary. Full spec:
-  [`../game_plans/legendary_encounters.md`](../game_plans/legendary_encounters.md);
-  per-character pools in [`ENCOUNTERS.md`](ENCOUNTERS.md).
+  the 193 selectable characters have at least one legendary. Per-character pools
+  are in [`ENCOUNTERS.md`](ENCOUNTERS.md).
 
 - **HMs** — any party Pokémon can use a field move (Cut, Fly, Surf, Strength,
   Rock Smash, Waterfall, Dive, Rock Climb, and Flash, which is TM70 here) once
