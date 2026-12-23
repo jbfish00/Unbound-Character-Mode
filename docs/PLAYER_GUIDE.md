@@ -134,7 +134,6 @@ Unbound already had reusable TMs and a party-wide Exp. Share. Both still work th
 
 - Character numbers have gaps. 15 characters are left out because too few of their Pokémon evolve fully in this game.
 - The starter scene still shows Unbound's own Pokémon. The one you receive is your character's.
-- 36 of the 193 characters have no portrait. The question simply shows without one.
 - On a bike, surfing or fishing you look like the normal Unbound player. The trainer card and back sprite don't change.
 - If your roster lacks a Pokémon that a side quest asks for, you may not be able to finish that quest.
 - In Solo Mode, Marts don't add evolution items and HMs follow Unbound's own rules.

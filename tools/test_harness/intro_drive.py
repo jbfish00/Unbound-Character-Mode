@@ -28,12 +28,24 @@ def _rd(addr, n):
 def _wr(addr, data):
     _inf.write_memory(addr, bytes(data))
 
-def _run(sec):
+def _run_wall(sec):
     _thr.Timer(sec, lambda: _os.kill(_os.getpid(), _sig.SIGINT)).start()
     try:
         _gdb.execute("continue", to_string=True)
     except _gdb.error:
         pass
+
+def _run(sec):
+    """Run for `sec` of GAME time (gMain.vblankCounter2, 60 a second), not wall time: on a busy machine the emulator is
+    slower than 60 fps and every wait came up short (2026-12-23). Gives up after 6 slices if the counter stands still."""
+    want, t0 = int(sec * 60 * 0.9), _rd(0x03003114, 4)
+    for _ in range(6):
+        _run_wall(sec)
+        if (_rd(0x03003114, 4) - t0) & 0xFFFFFFFF >= want:
+            return
+
+def _freeroam():
+    return _rd(0x03000F9C, 1) == 0 and _rd(0x030030F4, 4) == 0x080565B5
 
 _KEYMASK = {"x": 1, "z": 2, "n": 4, "q": 8, "l": 0x10, "j": 0x20, "i": 0x40, "k": 0x80}
 
@@ -117,8 +129,14 @@ def drive_intro_to_freeroam(max_intro_steps=150):
             _press("x")
     # continue the intro (story cutscene) to the overworld
     for step in range(220):
-        if _rd(0x03000F9C, 1) == 0 and _rd(0x030030F4, 4) == 0x080565B5:
-            return True
+        if _freeroam():
+            # Between two cutscene scripts this is true for a moment; free-roam is when it stays true with no key pressed.
+            for _ in range(4):
+                _run(0.5)
+                if not _freeroam():
+                    break
+            else:
+                return True
         if _in_solo():
             _run(1.5)
             _press("k")

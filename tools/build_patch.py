@@ -318,6 +318,8 @@ def ow_reserved_ranges(n_chars):
         (CM_MARKER_FILE_OFF, CM_MARKER_FILE_OFF + (n_chars + 1) * CM_MARKER_STRIDE),  # + B9 off-roster
         (START_ICON_FILE_OFF, START_ICON_FILE_END),
         (GIVEMON_VENEER_FILE_OFF, GIVEMON_VENEER_FILE_OFF + 8),
+        (FT_TEXT_ADDR - ROM_BASE, 0x01FE9980),   # free-tutor text and what follows it (ends 0x01FE994C)
+        (0x01FF0000, 0x02000000),                # the Legacy learnset lists (cfru-kit cfru_legacy.HACKS)
     ]
 
 

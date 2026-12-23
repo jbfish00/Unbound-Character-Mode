@@ -86,6 +86,19 @@ headless_display_start() {
     return 1
 }
 
+# mgba_wait_window PID: print the emulator's window id once the window exists and its GDB stub listens; up to 60 s, not a
+# fixed `sleep 5`. Under load (2026-12-23, 20 cores busy) mgba-qt needed longer and nine runs failed as "window not found".
+mgba_wait_window() {
+    local i w
+    for i in $(seq 1 120); do
+        kill -0 "$1" 2>/dev/null || return 1
+        w=$(xdotool search --pid "$1" 2>/dev/null | tail -1)
+        if [ -n "$w" ] && ss -ltn | grep -q ':2345 '; then echo "$w"; return 0; fi
+        sleep 0.5
+    done
+    return 1
+}
+
 # Fail the RUN, not a later unrelated-looking step. Sourced files cannot exit
 # their caller, so the runners' `|| exit 1` is what stops them; this at least
 # guarantees the reason is printed at the point it happened.

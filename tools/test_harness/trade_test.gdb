@@ -136,8 +136,10 @@ if ok:
     done = False
     keys_seen = 0
     for attempt in range(40):
-        run(4)
-        keys_seen |= rd(0x03003118, 2)
+        # One look per 4 s missed every 0.1 s press now and then (3 of 8 runs on 2026-12-23); look 12 times instead.
+        for _ in range(12):
+            run(0.33)
+            keys_seen |= rd(0x03003118, 2)
         if scene_done():
             done = True
             break

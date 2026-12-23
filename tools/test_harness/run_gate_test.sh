@@ -30,7 +30,7 @@ for CASE in $CASES; do
     trap 'kill $MGBA_PID 2>/dev/null; headless_display_stop' EXIT
     sleep 5
 
-    WID=$(xdotool search --pid $MGBA_PID 2>/dev/null | tail -1)
+    WID=$(mgba_wait_window $MGBA_PID)
     [ -n "$WID" ] || { echo "mgba window not found"; kill $MGBA_PID 2>/dev/null; headless_display_stop; exit 1; }
     xdotool windowfocus --sync "$WID" 2>/dev/null
     export MGBA_WID="$WID"

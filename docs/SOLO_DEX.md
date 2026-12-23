@@ -2,7 +2,7 @@
 
 Generated at build time by `cfru-kit/tools/cfru_solo.py`; do not edit by hand.
 
-Pick a Pokémon by its **national** Pokédex number. A number with several entries opens a form list. Every member of the chosen Pokémon's family may battle. Hack-only species have letter ids (X001 ...), entered after 1025 in the picker. Battle-only forms (Megas, Gigantamax, Primal and the forms a battle switches) are not pickable: the game turns them back outside battle. They still count as family.
+Pick a Pokémon by its **national** Pokédex number. A number with several entries opens a form list. Every member of the chosen Pokémon's family may battle. Battle-only forms (Megas, Gigantamax, Primal and the forms a battle switches) are not pickable: the game turns them back outside battle. They still count as family.
 
 905 numbers, 1167 entries.
 

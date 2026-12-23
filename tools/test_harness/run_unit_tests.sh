@@ -25,7 +25,7 @@ pkill -f "mgba-qt -g .*unbound-cm\.gba" 2>/dev/null && sleep 1
 mgba-qt -g -C audioSync=0 -C videoSync=0 -C fpsTarget=60 "$ROM" &
 MGBA_PID=$!
 trap 'kill $MGBA_PID 2>/dev/null; headless_display_stop' EXIT
-sleep 5   # let the stub open port 2345
+mgba_wait_window $MGBA_PID >/dev/null   # the stub has opened port 2345
 
 # timeout guard: a wedged stub session must never hang the harness (v1 of
 # this harness hung for hours on a gdb dummy-frame call — never again)

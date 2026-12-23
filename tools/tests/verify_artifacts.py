@@ -53,7 +53,7 @@ BUILT = os.environ.get("CM_BUILT_ROM",
 
 # How many checks this layer must run. A deliberate LITERAL -- see
 # tools/tests/cm_tally.py for why this must never be a derived expression.
-EXPECT_CHECKS = 125   # +1: [R] Extras heal + PC scripts (2026-11-11); +1: [B9] off-roster intro record (2026-11-08); +1: [K] starter kit (QoL C11/C16, 2026-11-07); +4: [E] EXP rate, +1/-1: [R] Extras row (2026-10-30); +1: [A] instant HP bar (QoL A3, 2026-10-28); +1: [A] battle animations off on new games (QoL A3, 2026-10-28); +2: [M] Mart evolution items (2026-10-24); +2: [X] native new-game Exp. Share pinned (2026-10-24); +3: [Q] free move tutors (2026-10-17); +4: [S] 100% roster catch (2026-10-09); +3: [H] lava Surf (2026-10-05); +5: [H] field moves (2026-10-04); +7: [O] the overworld sprite (2026-10-03); +1: [R] Roster's own START icon (2026-10-03); +1: [R] roots-only hint (2026-10-02); +6: [L] the link-trade sweep (2026-09-30); +8: [G] the PC second guard (2026-09-29); +6: [F] the build fingerprints (2026-09-29); +17: [R] the roster display START row (2026-09-27)
+EXPECT_CHECKS = 126   # +1: [O] the wiped text area keeps every pointed-to byte (2026-12-23); +1: [R] Extras heal + PC scripts (2026-11-11); +1: [B9] off-roster intro record (2026-11-08); +1: [K] starter kit (QoL C11/C16, 2026-11-07); +4: [E] EXP rate, +1/-1: [R] Extras row (2026-10-30); +1: [A] instant HP bar (QoL A3, 2026-10-28); +1: [A] battle animations off on new games (QoL A3, 2026-10-28); +2: [M] Mart evolution items (2026-10-24); +2: [X] native new-game Exp. Share pinned (2026-10-24); +3: [Q] free move tutors (2026-10-17); +4: [S] 100% roster catch (2026-10-09); +3: [H] lava Surf (2026-10-05); +5: [H] field moves (2026-10-04); +7: [O] the overworld sprite (2026-10-03); +1: [R] Roster's own START icon (2026-10-03); +1: [R] roots-only hint (2026-10-02); +6: [L] the link-trade sweep (2026-09-30); +8: [G] the PC second guard (2026-09-29); +6: [F] the build fingerprints (2026-09-29); +17: [R] the roster display START row (2026-09-27)
                      # +21: the PC-exit sweep, 5 checks x 4 sites + the tail census (2026-09-10)
 
 failures = []
@@ -927,7 +927,8 @@ def main():
         for _f, _src in enumerate(owp.FRAME_MAP):
             _d, _sz = struct.unpack_from("<IH", rom, _R(_imgs) + 8 * _f)
             _ok = _ok and _sz == _fb and bytes(rom[_R(_d):_R(_d) + _fb]) == _gfx[_src * _fb:(_src + 1) * _fb]
-            _ranges.append((_R(_d), _fb))
+            if bytes(orig[_R(_d):_R(_d) + _fb]) != _gfx[_src * _fb:(_src + 1) * _fb]:   # not one of the game's own frames
+                _ranges.append((_R(_d), _fb))
         if not _ok:
             _art_bad.append(chars[i]["character"])
     check("[O] built: every sheet character's id was a NULL slot and now draws its own sheet "
@@ -943,12 +944,27 @@ def main():
     _ranges.append((_pt, 8 * (_i + 1)))
     _ranges.append((_R(_gtab), 2 * n_chars))
     _targets = owp.credible_targets(orig)
+    import array
     import bisect as _bis
+    _in_text = lambda a: owp.TEXT_AREA[0] <= a < owp.TEXT_AREA[1]
     _hit = [hex(s) for s, ln in _ranges
             if any(orig[s:s + ln] != b"\xff" * ln for _ in [0])
-            or _bis.bisect_right(_targets, s - owp.POINTER_MARGIN) != _bis.bisect_left(_targets, s + ln)]   # forbidden: [t, t + margin)
+            or (not _in_text(s) and
+                _bis.bisect_right(_targets, s - owp.POINTER_MARGIN) != _bis.bisect_left(_targets, s + ln))]   # forbidden: [t, t + margin)
     check("[O] base: every byte the sprites occupy was 0xFF and no table or literal pool "
-          "points into it (or within 0x800 before it)", not _hit, ", ".join(_hit[:4]))
+          "points into it (or within 0x800 before it; in the wiped text area see the next check)", not _hit, ", ".join(_hit[:4]))
+    # The wiped text: whatever still points there must read the 0xFF it read before. Counted here on its own (a plain
+    # scan of every word at every alignment), not with the planner's text_targets().
+    _lo, _hi = owp.TEXT_AREA
+    _pointed = set()
+    for _al in range(4):
+        _w = array.array("I")
+        _w.frombytes(bytes(orig[_al:_al + ((len(orig) - _al) & ~3)]))
+        _pointed.update(v - bp.ROM_BASE for v in _w if _lo <= v - bp.ROM_BASE < _hi)
+    _lost = sorted(t for t in _pointed if orig[t] == 0xFF and rom[t] != 0xFF)
+    _moved = [k for k in range(_lo + 1, _hi) if rom[k] != orig[k] and orig[k] == 0xFF and orig[k - 1] != 0xFF]
+    check("[O] wiped text area: every byte something points to, and the byte that ends each text, is still 0xFF",
+          len(_pointed) > 1000 and not _lost and not _moved, str([hex(x) for x in (_lost + _moved)[:4]]))
 
     # ---- [S] 100% catch for on-roster species (2026-10-09) ----------------
     _syms = {}

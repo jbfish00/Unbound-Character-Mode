@@ -237,7 +237,7 @@ if reached:
     # keep playing: the intro must continue (story cutscene) and reach the
     # overworld with the mode state intact
     alive_ok = False
-    for step in range(180):
+    for step in range(450):   # 180 ended in the bedroom cutscene on a busy machine (2026-12-23); stops early on success
         press("x")
         if step % 20 == 0:
             shot()

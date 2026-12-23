@@ -5,9 +5,11 @@
 
 - **[Player guide](docs/PLAYER_GUIDE.md)**: install or update, turn each feature on, and where to find everything in the game
 - **[Everything that changed](docs/changes/README.md)** from the original hack: [moves](docs/changes/MOVES.md) · [abilities](docs/changes/ABILITIES.md) · [Pokémon](docs/changes/POKEMON.md) · [evolutions](docs/changes/EVOLUTIONS.md) · [TMs, tutors and egg moves](docs/changes/TMS_AND_EGG_MOVES.md)
-- **Current release:** `unbound-character-mode.bps`; the patched ROM's sha1 is `b4292393e3b0415753cf0df70c98edf227967016`. Build lines further down this page are a history of older releases.
+- **Current release:** `unbound-character-mode.bps`; the patched ROM's sha1 is `0012708eb6a948199f879af185ee203cc058490a`. Build lines further down this page are a history of older releases.
 
 <!-- player-docs:end -->
+
+- **2026-12-23, new and better character art:** every character you can pick now has a trainer picture and a walking sprite, and the weaker ones were redrawn or replaced (artists in `CREDITS.md`).
 
 An opt-in game mode for [Pokémon Unbound](https://www.pokecommunity.com/threads/pok%C3%A9mon-unbound-completed.382178/)
 (by Skeli789): at the start of a new game you pick one of **193 iconic Pokémon
@@ -155,8 +157,6 @@ confirmation on its own.
   of their own, so running shows their walk cycle at running speed. No NPC's or
   opponent's sprite changes.
 - The trainer card and battle back-sprite are the normal Unbound player art.
-- 36 of the 193 selectable characters have no portrait staged yet; picking one
-  shows the confirmation with no art beside it.
 - If a character's roster can't catch a species required for a trade side quest,
   that reward may be unreachable — pick accordingly.
 

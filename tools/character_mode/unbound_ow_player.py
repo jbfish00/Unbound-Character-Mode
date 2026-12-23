@@ -103,8 +103,18 @@ NATIVE_COSTUMES = {"Red": 0x184, "Leaf": 0x18C, "Ethan": 0x1A4, "Lyra": 0x1AC}
 # 0x800 bytes before it. A lone pointer-looking word is noise: random data hits
 # the ROM range once per ~512 bytes. Ranges this repo already fills are
 # excluded by the caller (RESERVED_BY_CALLER) and re-checked as 0xFF on write.
-FREE_MIN_RUN = 0x800
+# 2026-12-23: 0x400 instead of 0x800, for the wider sheets. The 1-2 KB runs are text, script and map data the hack's
+# editor wiped when it moved them (what stands before and after each was looked at). The first byte of a run can be the
+# 0xFF that ends a string, so a piece never starts on it.
+FREE_MIN_RUN = 0x400
 POINTER_MARGIN = 0x800
+# FireRed's map text, scripts and help text (0x08163000-0x081C7000), most of it wiped to 0xFF by the hack when it moved the text.
+# The pointers left behind read a string (or a script), and on wiped bytes that stops at the first byte, 0xFF. So here a
+# piece may run right up to a pointer's target, and only the target byte itself is kept. In exchange EVERY word that
+# looks like a pointer counts, at any alignment (script operands are unaligned): text_targets().
+TEXT_AREA = (0x163000, 0x1C7000)
+TEXT_MIN_RUN = 0x100
+MIN_PIECE = 0x24
 
 
 def R(a):
@@ -125,17 +135,47 @@ def credible_targets(rom):
     return sorted(out)
 
 
+def text_targets(rom):
+    """Sorted file offsets in TEXT_AREA that any word of `rom`, at any alignment, points to."""
+    lo, hi = TEXT_AREA
+    out = set()
+    for m in re.finditer(rb"(?=([\x00-\xff]{2}[%s]\x08))" % re.escape(bytes(range(lo >> 16, (hi >> 16) + 1))), bytes(rom)):
+        v = int.from_bytes(m.group(1), "little") - ROM_BASE
+        if lo <= v < hi:
+            out.add(v)
+    return sorted(out)
+
+
+def text_pieces(base_rom, reserved, targets=None):
+    """[(start, end)] in the wiped text: everything but the bytes something points to and a run's first byte."""
+    lo, hi = TEXT_AREA
+    targets = text_targets(base_rom) if targets is None else targets
+    out = []
+    for m in re.finditer(rb"\xff{%d,}" % TEXT_MIN_RUN, bytes(base_rom[lo:hi])):
+        s, e = m.start() + lo, m.end() + lo
+        cuts = [(t, t + 1) for t in targets[bisect.bisect_left(targets, s):bisect.bisect_left(targets, e)]]
+        cuts += [(rs, re_) for rs, re_ in reserved if rs < e and re_ > s]
+        cur = s + 1
+        for cs, ce in sorted(cuts) + [(e, e)]:
+            a = (cur + 3) & ~3
+            if cs - a >= MIN_PIECE:
+                out.append((a, cs))
+            cur = max(cur, ce)
+    return out
+
+
 def free_pieces(base_rom, reserved, targets=None):
     """[(start, end)] file ranges usable for overworld data."""
     targets = credible_targets(base_rom) if targets is None else targets
     out = []
+    reserved = list(reserved) + [TEXT_AREA]               # text_pieces() has that area
     for m in re.finditer(rb"\xff{%d,}" % FREE_MIN_RUN, bytes(base_rom)):
         s, e = m.start(), m.end()
         cuts = [(t, t + POINTER_MARGIN) for t in
                 targets[bisect.bisect_left(targets, s - POINTER_MARGIN):
                         bisect.bisect_left(targets, e)]]
         cuts += [(rs, re_) for rs, re_ in reserved if rs < e and re_ > s]
-        cur = s
+        cur = s + 1                                       # the byte that may end a string
         for cs, ce in sorted(cuts):
             if cs > cur:
                 out.append((cur, cs))
@@ -147,14 +187,40 @@ def free_pieces(base_rom, reserved, targets=None):
 
 class Allocator:
     def __init__(self, pieces):
-        self.pieces = [list(p) for p in pieces]
+        self.pieces = [list(p) + [0] for p in pieces]     # start, end, zero bytes just before start (of a frame)
         self.used = []
+
+    def alloc_frames(self, frames):
+        """{frame: (offset, shared)} for every frame. A frame's blank first bytes may share the blank last bytes of the
+        frame before it, so in each piece the next frame is the one that shares the most (big frames first)."""
+        def blank(b, rest):
+            return (len(b) - len(rest)) & ~3
+        todo = [(fr, blank(fr, fr.lstrip(b"\0")), blank(fr, fr.rstrip(b"\0"))) for fr in frames]
+        out = {}
+        for size in sorted({len(fr) for fr in frames}, reverse=True):
+            left = [t for t in todo if len(t[0]) == size]
+            for p in sorted(self.pieces, key=lambda q: q[0] - q[1]):          # the biggest piece first
+                while left:
+                    s = (p[0] + 3) & ~3
+                    tail = p[2] if s == p[0] else 0
+                    k = max(range(len(left)), key=lambda n: (min(left[n][1], tail), -left[n][1], left[n][2]))
+                    fr, lead, end = left[k]
+                    ov = min(lead, tail)
+                    if s - ov + size > p[1]:
+                        break
+                    left.pop(k)
+                    out[fr] = (s - ov, ov)
+                    p[0], p[2] = s - ov + size, end
+                    self.used.append((s - ov, s - ov + size))
+            if left:
+                raise RuntimeError(f"out of free space for {len(left)} frames of {size} bytes")
+        return out
 
     def alloc(self, size, align=4):
         for p in self.pieces:
             s = (p[0] + align - 1) & ~(align - 1)
             if s + size <= p[1]:
-                p[0] = s + size
+                p[0], p[2] = s + size, 0
                 self.used.append((s, s + size))
                 return s
         raise RuntimeError(f"out of free space for {size} bytes")
@@ -227,7 +293,8 @@ def build(rom, characters, reserved, targets=None):
     slots = _id_slots(rom)
     walk = _info(rom, *PLAYER_WALK)
 
-    alloc = Allocator(free_pieces(rom, reserved, targets))
+    alloc = Allocator(sorted(free_pieces(rom, reserved, targets) + text_pieces(rom, reserved),
+                             key=lambda p: p[1] - p[0]))     # smallest first: small things fill the fragments
     writes, patches = [], []
 
     sheet_names = [n for c, n in zip(characters, names)
@@ -241,8 +308,25 @@ def build(rom, characters, reserved, targets=None):
     for i, (p, tag) in enumerate(pals):
         struct.pack_into("<IHH", pal_table, i * 8, p, tag, 0)
     pal_table_off = alloc.alloc(len(pal_table))
+    table_off = alloc.alloc(2 * len(names))               # the id table: before the frames, which leave only fragments
 
     frame_at = {}            # frame bytes -> file offset (dedupe)
+    order = {}
+    for name in sheet_names:
+        e = have[name]
+        fb = e["width"] * e["height"] // 2
+        gfx = (SHEETS / f"{e['stem']}.4bpp").read_bytes()
+        order.update((gfx[f * fb:(f + 1) * fb], None) for f in range(len(gfx) // fb))
+    raw = bytes(rom)
+    for fr in order:                                      # a frame the game already has (an NPC's) is used where it is
+        at = raw.find(fr)
+        while at >= 0 and at & 3:
+            at = raw.find(fr, at + 1)
+        if at >= 0:
+            frame_at[fr] = at
+    for fr, (at, ov) in alloc.alloc_frames([f for f in order if f not in frame_at]).items():
+        frame_at[fr] = at
+        writes.append((at + ov, fr[ov:]))
     ids, sources = {}, {}
     for k, name in enumerate(sheet_names):
         e = have[name]
@@ -253,9 +337,6 @@ def build(rom, characters, reserved, targets=None):
         frame_off = []
         for f in range(18):
             fr = gfx[f * fb:(f + 1) * fb]
-            if fr not in frame_at:
-                frame_at[fr] = alloc.alloc(fb)
-                writes.append((frame_at[fr], fr))
             frame_off.append(frame_at[fr])
         pal = (SHEETS / f"{e['stem']}.gbapal").read_bytes()
         assert len(pal) == 32, name
@@ -296,7 +377,6 @@ def build(rom, characters, reserved, targets=None):
     gfx_ids = [ids.get(nm, 0) if not c.get("hidden") else 0
                for c, nm in zip(characters, names)]
     table = struct.pack(f"<{len(gfx_ids)}H", *gfx_ids)
-    table_off = alloc.alloc(len(table))
     writes.append((table_off, table))
     return writes, patches, ROM_BASE + table_off, gfx_ids, sources
 

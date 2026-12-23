@@ -23,7 +23,7 @@ launch() {
     mgba-qt -g -C audioSync=0 -C videoSync=0 -C fpsTarget=60 "$ROM" &
     MGBA_PID=$!
     sleep 5
-    WID=$(xdotool search --pid $MGBA_PID 2>/dev/null | tail -1)
+    WID=$(mgba_wait_window $MGBA_PID)
     [ -n "$WID" ] || { echo "mgba window not found"; exit 1; }
     xdotool windowfocus --sync "$WID" 2>/dev/null
     export MGBA_WID="$WID"

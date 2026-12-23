@@ -68,12 +68,14 @@ if ok:
     gdb.execute(f"set $lr = {PARK + 1}")
     gdb.execute(f"set $pc = {TRYSAVE}")
     parked = False
-    for attempt in range(5):
+    vb0 = rd(0x03003114, 4)
+    for attempt in range(30):       # up to 120 s; 5 x 4 s cut a save short on a busy machine and the restore then crashed it
         run(4)
         pc = reg("pc")
         if PARK <= pc < PARK + 8:
             parked = True
             break
+    print(f"info: {attempt + 1} waits, {rd(0x03003114, 4) - vb0} frames, pc=0x{pc:08x}")
     print(f"P2 save call parked cleanly (want 1): {1 if parked else 0}")
     damaged = rd(0x0300538C, 4)     # gDamagedSaveSectors
     print(f"P3 no damaged save sectors (want 0): {damaged}")
