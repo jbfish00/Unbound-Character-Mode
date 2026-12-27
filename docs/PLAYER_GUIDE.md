@@ -104,7 +104,6 @@ Unbound already had reusable TMs and a party-wide Exp. Share. Both still work th
   Ice Stones, Metal Coats or Metal Powder.
 - **HMs** (and Flash, which is TM70 here) work with any party Pokémon once you have the item and the badge.
 - **Surfing on lava** needs only the Surf HM and badge, not a Fire type.
-- **You look like your character** while walking and running.
 
 ## Getting the most out of it
 
