@@ -5,7 +5,7 @@
 
 - **[Player guide](docs/PLAYER_GUIDE.md)**: install or update, turn each feature on, and where to find everything in the game
 - **[Everything that changed](docs/changes/README.md)** from the original hack: [moves](docs/changes/MOVES.md) · [abilities](docs/changes/ABILITIES.md) · [Pokémon](docs/changes/POKEMON.md) · [evolutions](docs/changes/EVOLUTIONS.md) · [TMs, tutors and egg moves](docs/changes/TMS_AND_EGG_MOVES.md)
-- **Current release:** `unbound-character-mode.bps`; the patched ROM's sha1 is `f296ec79b6c7d41b9f70faa1eb76c216972ca4ac`. Build lines further down this page are a history of older releases.
+- **Current release:** `unbound-character-mode.bps`; the patched ROM's sha1 is `296135138f7488ca19e2e1e01603f43f88e10526`. Build lines further down this page are a history of older releases.
 
 <!-- player-docs:end -->
 
