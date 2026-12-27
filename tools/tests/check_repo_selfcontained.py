@@ -62,7 +62,15 @@ ALLOWED = {'tools/tests/check_repo_selfcontained_negative_test.py': "THIS CHECKE
 
 
 # path -> why this SIBLING-REPO reference is allowed to survive.
+_PLAYER_ART = ("SHARED CODE AND ART, by design (2026-12-26): the chosen character on every screen is one unit for all GBA hacks and "
+               "lives once, in RadicalRed-Character-Mode (tools/player_art, sprites/player_art), as cfru-kit does for the other shared "
+               "passes. A clone needs that repo beside it to build; CM_NO_PLAYERART=1 builds without it.")
 ALLOWED_SIBLING = {
+    "tools/build_patch.py": _PLAYER_ART,
+    "tools/character_mode/unbound_room.py": _PLAYER_ART,
+    "tools/tests/check_playerart.sh": _PLAYER_ART,
+    "tools/tests/check_solo.py": _PLAYER_ART,
+    "tools/tests/verify_artifacts_negative_test.py": _PLAYER_ART,
     "tools/tests/run_behaviour_cards_e2e.sh":
         "COMMENT only -- provenance: this runner is a port of Radical Red's "
         "run_behaviour_cards_e2e.sh. Nothing is read from that repo.",

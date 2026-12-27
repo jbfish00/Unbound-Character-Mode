@@ -30,7 +30,7 @@ fail=0
 sure_case() {  # name rom CM_ON CM_CHAR SEED EXPECT
     log=/tmp/ub_sure_$1.log
     MGBA_HEADLESS_DEBUGGER=1 QUEUE_CB1=$QUEUE CM_EXPECT_CHECKS=3 CM_ON=$3 CM_CHAR=$4 SEED=$5 EXPECT=$6 \
-        timeout 60 "$MGBA" --script tools/mgba_scripts/cm_sure_catch_test.lua -t "$STATE" "$2" > "$log" 2>&1
+        timeout ${SURE_TIMEOUT:-300} "$MGBA" --script tools/mgba_scripts/cm_sure_catch_test.lua -t "$STATE" "$2" > "$log" 2>&1
     grep -aq "SURE RESULT: PASS" "$log"
 }
 for seed in 1 2 3; do

@@ -1638,6 +1638,17 @@ def main():
         print(f"wrote {out} sha1 {sha1(rom)} (CM_NO_BEH4 control)")
         return
 
+    # The chosen character on every screen (2026-12-26), the newest tier and the last step. CM_NO_PLAYERART=1 builds the control
+    # (build/unbound-cm_noplayerart.gba = the previous release byte for byte; .sha1 and BPS left alone).
+    if os.environ.get("CM_NO_PLAYERART") == "1":
+        out = os.path.join(BUILD, "unbound-cm_noplayerart.gba")
+        with open(out, "wb") as f:
+            f.write(rom)
+        print(f"wrote {out} sha1 {sha1(rom)} (CM_NO_PLAYERART control)")
+        return
+    if PLAYERART_ON:
+        player_art(rom, manifest["characters"], ow_ids, ow_sources, syms, [(o, o + len(b)) for o, b in ow_writes])
+
     # 8. outputs
     out = os.path.join(BUILD, "unbound-cm.gba")
     with open(out, "wb") as f:
@@ -1855,6 +1866,83 @@ def solo_mode(rom, syms, optin_addr):
         json.dump(rep, f, indent=1)
     print("solo mode: %d numbers / %d entries (%d labelled), code %d B @ %#x, data %d B @ %#x; opt-in No @ %#x -> %#x"
           % (st["count"], st["entries"], k, len(code), SOLO_ADDR, len(d), SOLO_DATA_ADDR, no + ROM_BASE, a["prompt"]))
+
+
+# The chosen character on every screen (2026-12-26; ../RadicalRed-Character-Mode/tools/player_art/, shared by every GBA hack): bike,
+# surf, fishing, field move, Vs. Seeker, battle back + throw, trainer card, town map, Elite Four picture, Hall of Fame, end
+# credits. Unbound is out of room, so the overworld people and the battle backs are packed first (character_mode/unbound_room.py).
+# Every other CM_NO_* / CM_OLD_* / CM_SOLO_OLD_* control leaves it out, so none of their pins move.
+PLAYERART_ON = not any(v == "1" and k != "CM_NO_PKILL" and k.startswith(("CM_NO_", "CM_OLD_", "CM_SOLO_OLD_")) for k, v in os.environ.items())
+PLAYERART_ROOM = 960_000            # bytes to make: the feature takes about 640 KB, 140 KB lie in pieces only small things fit in (up to 975_000 is there)
+PLAYERART_HOMES = [0x080BA16C + 8 * k for k in range(5)]        # AnimTask_TintPalettes: vanilla code nothing calls or points at
+CFRU_INFO, CFRU_CUSTOM_WORD = 0x089C9CB4, 0x089C9AA8            # GetEventObjectGraphicsInfo; our own trampoline's word in GetCustomGraphicsIdByState
+CFRU_VARGET_WORDS = dict(CMA_BackVar=0x089CA09C, CMA_FrontVar=0x089C9F4C)       # GetBackspriteId's and PlayerGenderToFrontTrainerPicId's own VarGet
+CFRU_DYEPICTURE, CFRU_DYE, CFRU_DYE_PERSON_SITE = 0x089CA12C, 0x089C9B00, 0x089CA112    # ChangeTrainerPicPal, ChangePlayerPaletteBy.., its call for people
+MUG_GFX_POOL, MUG_LZ_POOL = 0x089BED5C, 0x089BED84              # CreateMugshotTrainerSprite: LoadCompressedSpriteSheetOverrideBuffer, LZ77UnCompWram
+CARD_PAL_SITE, CARD_PAL = 0x0810BD2A, 0x0800EC28                # the trainer card's picture is a sprite: its LoadCompressedObjectPalette
+CREDITS_WORD, CREDITS_DETOUR, CREDITS_BACK = 0x080F4A40, 0x089A26F5, 0x080F4A6D
+SET_GRAPHICS_SKIP, SET_GRAPHICS_LOAD, PATCH_PALETTE, DYE_TAG = 0x0805F08E, 0x0805F09A, 0x0805F538, 0x089CA0E4   # ObjectEventSetGraphicsId: CFRU steps over the colours of palette 0
+SUBMARINE = 0x08EC5144                  # the image table of the hero's submarine: whatever id shows it stays the submarine
+SCENES = (0xBC, 0x293, 0x294)           # nobody (the camera walks alone), the hero asleep (boy, girl)
+COSTUME_STATES = (1, 2, 4, 3, 5, 6)     # a costume's ids: walk + bike, surf, field move, fishing, Vs. Seeker, the same on the bike
+
+
+def player_art(rom, chars, walk_ids, sources, syms, written):
+    import unbound_room
+    import player_art as pa
+    import packpic
+    u32 = lambda a: struct.unpack_from("<I", rom, a - ROM_BASE)[0]
+    info = lambda gid: u32(unbound_ow_player.OW_TABLES[gid >> 8] + 4 * (gid & 0xFF))
+    names = [c["character"] for c in chars]
+    with open(ROM, "rb") as f:
+        base = f.read()
+    # what is overwritten there has to be the ORIGINAL hack's: an older step of this build may have used the same place
+    for a, n in ((PLAYERART_HOMES[0], 8 * len(PLAYERART_HOMES)), (CARD_PAL_SITE, 4), (CFRU_DYE_PERSON_SITE, 4), (CFRU_DYEPICTURE, 8), (CFRU_INFO, 8), (MUG_GFX_POOL, 4),
+                 (MUG_LZ_POOL, 4), (CREDITS_WORD, 4), (0x08007610, 8), (0x0803F864, 8), (0x080703A8, 8), (0x0800EC8C, 8), *((x, 4) for x in (*CFRU_VARGET_WORDS.values(), 0x080C42AC, 0x080C42B2, 0x0808B934))):
+        assert rom[a - ROM_BASE:a - ROM_BASE + n] == base[a - ROM_BASE:a - ROM_BASE + n], f"{a:#x} already belongs to an older part of this build"
+    repack = unbound_room.make(rom, base, ow_reserved_ranges(len(chars)), written, PLAYERART_ROOM, pa)
+    pal_table = u32(unbound_ow_player.PAL_TABLE_REFS[0])
+    bike = info(1) - ROM_BASE
+    assert struct.unpack_from("<hh", rom, bike + 8) == (32, 32)
+    assert u32(0x0803F8A0) == 0x08A6DBF0 and u32(0x08034774) == 0x08A6E514, "trainer back templates or colours moved"
+    # Unbound's own costumes are complete sets: Red, Leaf, Ethan and Lyra stay as Unbound draws them
+    own = {n: dict(infos=[info(walk_ids[names.index(n)] + k) for k in COSTUME_STATES], back=None, fronts=[None, None])
+           for n, s in sources.items() if s == "costume"}
+    assert len(own) == 4
+    keep = sorted({*SCENES, *(t << 8 | k for t in range(3) for k in range(256)
+                              if ROM_BASE <= info(t << 8 | k) < 0x09FFFFDC and u32(info(t << 8 | k) + 0x1C) == SUBMARINE)})
+    home = repack.home(CFRU_DYE_PERSON_SITE)
+    hooks = [h for h in pa.fr_hooks([PLAYERART_HOMES[k] for k in (0, 1, 3, 3, 2)], lambda a: bytes(rom[a - ROM_BASE:a - ROM_BASE + 8]))
+             if h[2] not in ("CMA_MugPal", "CMA_MugGfx")]
+    varget = pa.FR["CMA_VARGET"] | 1
+    defs = dict(pa.FR, CMA_FLAG=0x18F8, CMA_VAR=0x51FC, CMA_FRONTS=ROM_BASE + CM_SPRITE_PTRS_FILE_OFF, CMA_GFXID_T="u16", CMA_BACKPALS_OLD=0x08A6E514,
+                CMA_INFO_OLD="@info", CMA_CUSTOM_OLD=syms["CharacterMode_CustomAvatarGfx"] & ~1, CMA_BACK_OLD="@back", CMA_LCP_OLD="@lcp", CMA_DPT_OLD="@dpt",
+                CMA_DYEPICTURE_OLD="@dye", CMA_DYE_OLD=CFRU_DYE, CMA_PICPAL=CARD_PAL, CMA_PLTT=0x020371F8, CMA_PALTABLE=pal_table, CMA_WORN_WALK=0x4054,
+                CMA_SETCOLOURS=PATCH_PALETTE, CMA_DYETAG=DYE_TAG, CMA_OBJECTS=0x02036E38, CMA_AVATAR=0x02037078,
+                CMA_WORN_KEEP=",".join(map(hex, keep)), CMA_CREDITS_JUMP=CREDITS_DETOUR, CMA_CREDITS_BACK=CREDITS_BACK,
+                **dict(pa.fr_credits(unbound_ow_player.FRAME_MAP), CMA_CREDPAL_M=0x08EF1848, CMA_CREDPAL_F=0x08EF0850))
+    unit = pa.Unit(rom, dict(
+        fam="fr", names=names, offered=[c["character"] for c in chars if not c.get("hidden")], windows=repack.sorted_windows(), out=BUILD, stem="unbound-cm",
+        defs=defs, states=pa.fr_states(vsbike=True), labels=pa.FR_LABELS + ["vsbike"], gfx_info=info, own=own, packed=dict(repack=repack), code_room=0x1C00,
+        walk=[info(g) if g else 0 for g in walk_ids], walk_ids=walk_ids, walk_frames=unbound_ow_player.FRAME_MAP, pal_table=pal_table,
+        shape32=struct.unpack_from("<II", rom, bike + 0x10), backs="tiles", call_original=dict(pa.FR_CALLS, info=CFRU_INFO, dye=CFRU_DYEPICTURE),
+        hooks=hooks + [("jump", CFRU_INFO, "CMA_GetObjectEventGraphicsInfo", None), ("word", CFRU_CUSTOM_WORD, syms["CharacterMode_CustomAvatarGfx"] | 1, "CMA_CustomGraphicsId"),
+                       ("jump", CFRU_DYEPICTURE, "CMA_DyePicture", None), ("call", home, "CMA_DyePerson", [(CFRU_DYE_PERSON_SITE, CFRU_DYE)], b"\xFF" * 8, 4),
+                       ("call", PLAYERART_HOMES[4], "CMA_PicPal", [(CARD_PAL_SITE, CARD_PAL)], bytes(base[PLAYERART_HOMES[4] - ROM_BASE:][:8])),
+                       ("call", SET_GRAPHICS_SKIP + 2, "CMA_PlayerColours", [(SET_GRAPHICS_LOAD, PATCH_PALETTE)], bytes(base[SET_GRAPHICS_SKIP + 2 - ROM_BASE:][:8])),
+                       ("word", MUG_GFX_POOL, pa.FR["CMA_MUGGFX"] | 1, "CMA_MugGfx"), ("word", MUG_LZ_POOL, pa.FR["CMA_LZWRAM"] | 1, "CMA_MugPalRaw"),
+                       ("word", CREDITS_WORD, CREDITS_DETOUR, "CMA_CreditsDetour")]
+              + [("word", a, varget, sym) for sym, a in CFRU_VARGET_WORDS.items()]))
+    # ObjectEventSetGraphicsId, 0x0805F08E-0x0805F09D: "palette 0? then load its colours", made dead by CFRU (a branch over it). Now: go to the
+    # call, which goes to us through a stub in the dead bytes between (test: run_ow_sprite_test.sh, the hero gets out of his bed)
+    assert rom[0x5F092:0x5F094] == bytes.fromhex("04e0"), "the colours of palette 0 are loaded again"
+    unit.patch(SET_GRAPHICS_SKIP, bytes.fromhex("0840"), bytes.fromhex("04e0"), "to the call of CMA_PlayerColours")
+    rep = unit.install()
+    with open(os.path.join(BUILD, "unbound-cm.json"), "w") as f:
+        json.dump(dict(player_art=rep), f, indent=1)
+    left = [s - b for _, s, b in rep["windows"]]
+    print(f"player art: {rep['characters']} characters, {len(own)} of them in Unbound's own costumes; code {rep['code_size']} B; "
+          f"{repack.report['pictures']} pictures packed, {sum(b for _, _, b in rep['windows'])} B used, {sum(left)} B left (largest piece {max(left)})")
 
 
 def verify_disasm(raw, vma, expect_mnemonics):

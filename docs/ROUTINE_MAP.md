@@ -795,3 +795,26 @@ placements past `0x01633440`; verify replays the planner. Evidence: verify **124
 28/28, in-ROM self-test 78/78 (M3 now expects the record), live `tools/test_harness/run_intro_hint_test.sh`
 **5/5** (Red marker, Leaf off-roster line, CM off, control, negative control; decodes the displayed string).
 Unlike RR, Unbound's marker already reached real battles (seen: "A wild Snorlax appeared, / destined for RED!").
+
+
+## The character on every screen (2026-12-26): last build step, `player_art()` in `tools/build_patch.py`
+
+Code and art are shared and live in `../RadicalRed-Character-Mode/tools/player_art/` and `sprites/player_art/`. Checks:
+`tools/tests/check_playerart.sh static|live|wardrobe`. `CM_NO_PLAYERART=1` builds the control (= the release before, byte for byte).
+
+- **Room.** The ROM is full (32 MiB, about 160 KB left in small pieces). `tools/character_mode/unbound_room.py` packs pictures that
+  only image tables name (map people and battle backs, 3868 pictures), and the hooked `ProcessSpriteCopyRequests` (`0x08007610`)
+  unpacks them while copying. A table entry `0xCBxxxxxx` is a packed picture.
+- **A picture that shares bytes with one that stays may not be packed.** The walking-sprite planner lets neighbouring frames share
+  their blank edges; packing one of the two damaged frames of Iris and Volo in a test build that every picture check of the new states passed.
+  `unbound_room.py --check build report control` compares all 7992 image-table entries with the control (part of `static`).
+- **Time.** Battle pictures are drawn from line 48 on. The slow ones are stored as LZ77 for the BIOS. Slowest copy measured over all
+  193 characters: 170 lines, latest end at line 107.
+- **Homes.** Five 8-byte jump stubs stand in `AnimTask_TintPalettes` (`0x080BA16C`, nothing calls it). The build stops if a hooked site or
+  a home does not hold the ORIGINAL hack's bytes.
+- **A new picture in the middle of a map** (the hero gets up from his bed, map 4.10): `ObjectEventSetGraphicsId` (`0x0805F060`) loaded palette 0 again in
+  FireRed; CFRU branches over that (`0x0805F092`), which is right for costumes that share their colours and wrong for characters. The dead bytes
+  `0x0805F08E-0x0805F09D` now lead to `CMA_PlayerColours`: only the player, only in Character Mode, only when the colours differ. Found by
+  `run_ow_sprite_test.sh` (new game, walk); the shared live check changes states, not story scenes, and does not see it.
+- **Trainer card colours** go through their own loader call at `0x0810BD2A` (`0x0800EC28`).
+- Left alone: the submarine (`0x100/0x103/0x181`), lying asleep (`0x293/0x294`), Unbound's costumes with Character Mode off or linked.

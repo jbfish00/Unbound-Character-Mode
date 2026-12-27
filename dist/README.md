@@ -62,19 +62,17 @@ game restricted to that character's canon Pokemon.
    `b4776b82a4c7915d0fadeaa27e013523f99dfd94`).
 2. Apply `unbound-character-mode.bps` to that ROM with Flips
    (https://github.com/Alcaro/Flips), or any BPS patcher.
-3. The result should have sha1 `0012708eb6a948199f879af185ee203cc058490a`.
+3. The result should have sha1 `f296ec79b6c7d41b9f70faa1eb76c216972ca4ac`.
 
 ## Known limitations
 
 - The starter scene's dialogue/preview sprite still shows the original
   species; the Pokemon you actually receive (and its "received!" text)
   is your character's starter.
-- Your overworld sprite follows your character while walking and running
-  (Red, Leaf, Ethan and Lyra use Unbound's own costumes; characters with no
-  overworld art, e.g. Brendan and May, keep the normal player). On a bike,
-  surfing, fishing or underwater you look like the normal Unbound player.
-  Most characters run with their walk cycle.
-  The trainer card and battle back-sprite stay the normal Unbound player art.
+- Your character shows on every screen (map, battle, trainer card, town map,
+  Hall of Fame, credits). Red, Leaf, Ethan and Lyra use Unbound's own costumes.
+  Under water you see the submarine only. Most characters run with their walk
+  cycle. Link play keeps the normal Unbound player.
 - 0 of the 193 selectable characters have no portrait staged
   yet; picking one shows the confirmation with no art beside it.
 - If your character's roster makes a required trade species uncatchable,

@@ -5,10 +5,11 @@
 
 - **[Player guide](docs/PLAYER_GUIDE.md)**: install or update, turn each feature on, and where to find everything in the game
 - **[Everything that changed](docs/changes/README.md)** from the original hack: [moves](docs/changes/MOVES.md) · [abilities](docs/changes/ABILITIES.md) · [Pokémon](docs/changes/POKEMON.md) · [evolutions](docs/changes/EVOLUTIONS.md) · [TMs, tutors and egg moves](docs/changes/TMS_AND_EGG_MOVES.md)
-- **Current release:** `unbound-character-mode.bps`; the patched ROM's sha1 is `0012708eb6a948199f879af185ee203cc058490a`. Build lines further down this page are a history of older releases.
+- **Current release:** `unbound-character-mode.bps`; the patched ROM's sha1 is `f296ec79b6c7d41b9f70faa1eb76c216972ca4ac`. Build lines further down this page are a history of older releases.
 
 <!-- player-docs:end -->
 
+- **2026-12-26, your character everywhere:** riding, surfing, fishing, field moves, the Vs. Seeker, the battle back sprite with its throw, the trainer card, the town map, the Hall of Fame, the end credits and the start of an Elite Four battle now show your character, drawn in the game's own style (artists in `CREDITS.md`). A save from an older release works; nothing has to be chosen again.
 - **2026-12-23, new and better character art:** every character you can pick now has a trainer picture and a walking sprite, and the weaker ones were redrawn or replaced (artists in `CREDITS.md`).
 
 An opt-in game mode for [Pokémon Unbound](https://www.pokecommunity.com/threads/pok%C3%A9mon-unbound-completed.382178/)
@@ -116,7 +117,7 @@ While Character Mode is on:
   Stone and the Alolan stones are only rewards from NPCs who want a Pokémon the catch gate refuses), so without this
   126 of 193 characters could not fully evolve their roster (2026-10-24).
 - **HMs** need no compatible Pokémon: with the HM in the bag and its badge, any party Pokémon uses the field move (all HMs, Flash, and lava Surf without a Fire-type).
-- **Overworld sprite**: you walk and run as your character (all 193 offered characters, including Unbound's own Red, Leaf, Ethan and Lyra costumes).
+- **Your character on every screen**: walking, running, riding, surfing, fishing, field moves and the Vs. Seeker on the map; back sprite and throw in battle; trainer card, town map, Hall of Fame, end credits and Elite Four picture (2026-12-26). Red, Leaf, Ethan and Lyra wear Unbound's own costumes there. Link play keeps the game's own hero.
 
 ## Seeing your roster in-game
 
@@ -149,14 +150,13 @@ confirmation on its own.
 - The starter scene's dialogue and preview sprite still show the original
   species; the Pokémon you actually receive (and its "received!" text) is your
   character's starter.
-- **Overworld sprite:** all 193 selectable characters look like themselves while
-  **walking and running** (Red, Leaf, Ethan and Lyra wear Unbound's own costumes
-  for them; the other 189 use an injected sprite). On a bike, surfing, fishing,
-  using a field move or underwater you're the normal Unbound player, because the
-  sprites have no frames for those. Most injected sprites have no running frames
-  of their own, so running shows their walk cycle at running speed. No NPC's or
-  opponent's sprite changes.
-- The trainer card and battle back-sprite are the normal Unbound player art.
+- **Your character's pictures:** all 193 selectable characters look like themselves
+  on every screen (Red, Leaf, Ethan and Lyra wear Unbound's own costumes for them;
+  the other 189 have pictures made for this project). Under water you see the
+  submarine only, as in Unbound itself. Where the story puts the hero in a
+  disguise, you still see your character. Most walking sprites have no running
+  frames of their own, so running shows their walk cycle at running speed. No
+  NPC's or opponent's sprite changes.
 - If a character's roster can't catch a species required for a trade side quest,
   that reward may be unreachable — pick accordingly.
 

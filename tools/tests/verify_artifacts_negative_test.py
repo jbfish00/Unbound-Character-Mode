@@ -157,7 +157,11 @@ def main():
     _gid = int.from_bytes(_b[_gtab + 18:_gtab + 20], "little")
     _info = int.from_bytes(_b[owp.R(owp.OW_TABLES[_gid >> 8]) + (_gid & 0xFF) * 4:][:4], "little")
     _imgs = int.from_bytes(_b[owp.R(_info) + 0x1C:][:4], "little")
-    _frame3 = int.from_bytes(_b[owp.R(_imgs) + 8 * 3:][:4], "little") - bp.ROM_BASE
+    _frame3 = int.from_bytes(_b[owp.R(_imgs) + 8 * 3:][:4], "little")
+    # since 2026-12-26 the walking pictures lie packed (character_mode/unbound_room.py): the address of the packed one
+    sys.path.insert(0, os.path.join(ROOT, "..", "RadicalRed-Character-Mode", "tools", "player_art"))
+    import packpic
+    _frame3 = (packpic.untag(_frame3) or (_frame3,))[0] - bp.ROM_BASE
     case("the avatar trampoline reverted fails", 1,
          revert(bp.AVATAR_FN_FILE_OFF, owp.AVATAR_FN_ORIG))
     case("a pixel of Misty's walk frame changed fails", 1, flip(_frame3 + 40))

@@ -336,3 +336,30 @@ project owner's decision and listed for the permission requests. A character thi
 - **Character Mode project**: Nando (base: current sheet, stray pixels removed), Samson Oak (base: current sheet, stray pixels removed). Terms: ours
 - **ShiningStar5022, from sheets by Silentninja, Previous (TSR) and Furs the Fox**: Mallow (anime), Plumeria. game_plans/ow_generated/refs_dl/audit_2026-10-10/_shiningstar5022_sm_sheet.png. Terms: "Credit all if used"
 <!-- /sprite round 2026-12-22 -->
+
+<!-- player art 2026-12-26 -->
+## The character on every screen (2026-12-26)
+
+**On the map** (bike, surfing, fishing, field moves, Vs. Seeker and the like): FireRed's own player frames (Game Freak), with the head and colours of each character's walking sprite, whose artist is
+credited in this file. The method is the Character Mode project's (`game_plans/art_gaps_2026-12-25/gba_style/` in its workspace).
+**Ash's** walking frames, map poses and battle back come from **Pokemon Ash Gray by metapod23** (no terms found, permission not asked yet).
+**Steven's** hair was recoloured lighter by the project owner's wish.
+
+**In battle**, five poses per character (`sprites/player_art/backs/` in the Radical Red Character Mode repository, with the base of every picture in its `manifest.json`). Used under
+the project owner's ruling: use, credit, ask afterwards.
+
+- **this project: head, hair and clothes drawn for Character Mode with Claude, on mid117's (https://www.deviantart.com/mid117, "Give Credit If Used.") throwing body**: Lorelei, Jessie, Will, Archer, Ariana, Wallace, Sidney, Glacia, Wattson, Flannery, Winona, Archie, Bertha, Flint, Gardenia, Crasher Wake, Fantina, Byron, Candice, Cyrus, Mars, Jupiter, Saturn, Alder, Iris, Marshal, Caitlin, Lenora, Burgh, Elesa, Clay, Skyla, Brycen, Drayden, Colress, Diantha, Malva, Siebold, Valerie, Lysandre, Kukui, Kahili, Acerola, Olivia, Guzma, Plumeria, Lusamine, Milo, Nessa, Melony, Piers, Raihan, Chloe, Elm, Birch, Rowan, Sycamore, Samson Oak, Laventon, Cerise, Volo, Brandon, Spenser, Dahlia, Darach, Palmer, Adaman, Brassius, Cogita, Hala, Irida, Kamado, Rika, Tobias, Zisu.
+- **this project: head, hair and clothes drawn for Character Mode with Claude, on Game Freak's Generation 4 / 5 throwing body**: Giovanni, Ritchie, James, Clair, Drake, Roxanne, Brawly, Norman, Tate, Liza, Juan, Maxie, Aaron, Lucian, Roark, Maylene, Paul, Zoey, Nando, Shauntal, Grimsley, Roxie, Marlon, Ghetsis, Trip, Wikstrom, Korrina, Ramos, Clemont, Olympia, Shauna, Alain, Sawyer, Hau, Molayne, Kiawe (anime), Lana (anime), Mallow (anime), Sophocles, Leon, Kabu, Bea, Allister, Hop, Bede, Marnie, Rose, Goh, Greta, Tucker, Akari, Beni, Elio, Gloria, Hapu, Hassel, Ingo, Larry, Nemona, Penny, Rei, Selene, Thorton, Victor.
+- **mid117 (https://www.deviantart.com/mid117, "Give Credit If Used.")**: Bruno, Agatha, Koga, Brock, Misty, Lt. Surge, Erika, Sabrina, Blaine, Karen, Janine, Falkner, Bugsy, Whitney, Morty, Chuck, Jasmine, Pryce, Cynthia, N, Anabel.
+- **the R.O.W.E. Character Mode set (https://github.com/jbfish00/ROWE-Character-Mode, donors in its CREDITS_CHARACTER_MODE.md)**: Blue, Kris, Phoebe, Barry, Gladion, Lillie (anime), Lucy, Noland, Calem, Serena.
+- **Game Freak / Nintendo / Creatures**: Lucas, Dawn, Cilan, Chili, Cheren, Bianca, Hugh, Juniper, Nate.
+- **Game Freak / Nintendo / Creatures (GBA back sprites, via the R.O.W.E. Character Mode set)**: Red, Leaf, Brendan, May, Steven, Wally, Hilbert.
+- **Game Freak (HeartGold / SoulSilver), ripped by MufasaKong for The Spriters Resource ("No credits needed.")**: Lance, Ethan, Lyra, Silver.
+- **metapod23 (Pokemon Ash Gray, no terms found)**: Ash.
+- **RadicalRaptr (https://www.deviantart.com/radicalraptr/art/355210125, no terms stated)**: Gary.
+- **art-56 (https://www.deviantart.com/art-56/art/267529646, no terms stated)**: Volkner.
+- **Game Freak (Black 2 / White 2), ripped by redblueyellow for The Spriters Resource**: Cress.
+- **Boonzeet (https://www.deviantart.com/boonzeet/art/864246197, posted as PUBLIC)**: Oak.
+- **Pokabbie / pokeemerald-rogue (https://github.com/Pokabbie/pokeemerald-rogue)**: Hilda.
+- **Game Freak, ripped by redblueyellow**: Rosa.
+<!-- /player art 2026-12-26 -->

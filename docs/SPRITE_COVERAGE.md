@@ -1,6 +1,6 @@
 # Sprite/asset coverage — Phase 3 planning
 
-> **2026-12-23: superseded.** Every offered character now has a trainer picture and a walking sprite (`tools/character_mode/cm_sprite_manifest.json`, `sprites/ow_player/manifest.json`). The rest of this page is the early planning note.
+> **2026-12-23: superseded.** Every offered character now has a trainer picture and a walking sprite (`tools/character_mode/cm_sprite_manifest.json`, `sprites/ow_player/manifest.json`). Since 2026-12-26 that covers every other state and screen too (`docs/ROUTINE_MAP.md`, last section). The rest of this page is the early planning note.
 
 Cross-referenced our 156-character roster (`tools/character_mode/characters.txt`) against the ROWE Character Mode project's already-built sprite report (`/home/jbfish00/Documents/Pokemon Rowe Alteration/tools/character_mode/sprite_report.txt`), since our Gen 1-8 roster is largely the same real-world characters ROWE already sourced donor art for.
 

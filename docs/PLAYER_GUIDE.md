@@ -134,7 +134,10 @@ Unbound already had reusable TMs and a party-wide Exp. Share. Both still work th
 
 - Character numbers have gaps. 15 characters are left out because too few of their Pokémon evolve fully in this game.
 - The starter scene still shows Unbound's own Pokémon. The one you receive is your character's.
-- On a bike, surfing or fishing you look like the normal Unbound player. The trainer card and back sprite don't change.
+- **You look like your character in everything you do:** walking, running, riding, surfing, fishing, using a field move or
+  the Vs. Seeker, and in battle, where your character throws the ball. The trainer card, the town map, the Hall of Fame, the
+  end credits and the start of an Elite Four battle show your character too. In link battles and on link trainer cards you are
+  the normal hero.
 - If your roster lacks a Pokémon that a side quest asks for, you may not be able to finish that quest.
 - In Solo Mode, Marts don't add evolution items and HMs follow Unbound's own rules.
 

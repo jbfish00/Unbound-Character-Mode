@@ -79,6 +79,23 @@ def optin_no(rom):
     return None
 
 
+def playerart_off(rom, report="unbound-cm.json"):
+    """`rom` without the character on every screen (2026-12-26, newer than everything else: every older control leaves it
+    out). Its own checks: tools/tests/check_playerart.sh. Another build, or one tampered with there, comes back as it is."""
+    path = ROOT / "build" / report
+    if not path.exists():
+        return bytearray(rom)
+    r = json.loads(path.read_text())["player_art"]
+    if any(bytes(rom[o(int(q["at"], 16)):][:len(q["new"]) // 2]).hex() != q["new"] for q in r["patches"]):
+        return bytearray(rom)
+    sys.path.insert(0, str(ROOT.parent / "RadicalRed-Character-Mode" / "tools" / "player_art"))
+    import player_art as pa
+    try:
+        return bytearray(pa.off_view(bytes(rom), r))
+    except (AssertionError, IndexError, struct.error):
+        return bytearray(rom)
+
+
 def solo_off_view(patched, orig):
     """The Solo patches undone (bytes the CM checkers pin). Each site is put back only while it holds Solo's own value, so
     a tamper the older checkers' negative tests plant at a shared site (the catch-odds BL, the gift trampoline word) is
@@ -227,7 +244,7 @@ def main():
             and bytes(c[o(optin_no(c)):o(optin_no(c)) + 8]) == OPTIN_NO
         print(("PASS" if same else "FAIL") + " control build carries no Solo patch")
         return 0 if same else 1
-    rom = bytearray(rom_path.read_bytes())
+    rom = playerart_off(rom_path.read_bytes())
     rep = report()
     cs = cm_syms()
     if "--tamper" not in a:

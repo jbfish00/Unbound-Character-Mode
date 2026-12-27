@@ -36,7 +36,11 @@ if CM_ON then
     s = s .. string.char(0x16) .. u16(0x51FC) .. u16(CHAR)                                   -- setvar char
 end
 s = s .. string.char(0xB6) .. u16(SPECIES) .. string.char(30) .. u16(0)                      -- setwildbattle
-s = s .. string.char(0xB7, 0x27, 0x02)                                                       -- dowildbattle; waitstate; end
+-- dowildbattle; waitstate; end: the ones of a script of the game's own, by goto. The battle uses the scratch memory itself, so a script that
+-- comes back there after the battle runs garbage (found 2026-12-26: a message at address 0, endless in one build, short in another).
+local GAME_WILD = 0x08B45F6A
+assert(emu:read8(GAME_WILD) == 0xB7 and emu:read8(GAME_WILD + 1) == 0x27 and emu:read8(GAME_WILD + 2) == 0x02, "no dowildbattle; waitstate; end there")
+s = s .. string.char(0x05) .. u16(GAME_WILD & 0xFFFF) .. u16(GAME_WILD >> 16)
 
 local function grab() if odds == nil then odds = emu:readRegister("r5") end end
 emu:setBreakpoint(grab, 0x089C8D5C)

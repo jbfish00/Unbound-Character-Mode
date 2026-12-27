@@ -356,14 +356,15 @@ def main():
     nosolo = {"radicalred": "radicalred_cm_nosolo.gba", "unbound": "unbound-cm_nosolo.gba"}[HACK]
     if not a and (ROOT / "build" / "solo_report.json").exists() and (ROOT / "build" / nosolo).exists():
         ship_n = nosolo     # Solo Mode is the newest tier; check_solo.py pins shipping vs this build
-    shipped = bytearray(Path(a[0] if a else ROOT / "build" / ship_n).read_bytes())
+    import check_solo                       # the character on every screen (2026-12-26) is newer than every card: off
+    shipped = check_solo.playerart_off(Path(a[0] if a else ROOT / "build" / ship_n).read_bytes())
     r3 = dict(CARDS, edits=[e for e in CARDS["edits"] if e.get("round") in (3, 4, 5)])   # rounds 3-5 are newer than Solo
     r4 = dict(CARDS, edits=[e for e in CARDS["edits"] if e.get("round") in (4, 5)])   # CM_NO_BEH4 also drops round 5
     fails = []
     if not a and ship_n == nosolo:
         # round 3 (2026-12-10) is newer than Solo: the CM_NO_SOLO build drops it. Check it as shipping vs CM_NO_BEH3 (the
         # previous release): the two differ in exactly the round-3 bytes. Then put round 3 on the Solo-off view.
-        full = (ROOT / "build" / OUT[HACK][0]).read_bytes()
+        full = bytes(check_solo.playerart_off((ROOT / "build" / OUT[HACK][0]).read_bytes()))
         nb3 = (ROOT / "build" / OUT[HACK][0].replace(".gba", "_nobeh3.gba")).read_bytes()
         bad3 = bpatch.verify(full, nb3, r3)
         print(("PASS" if not bad3 else "FAIL"), "rounds 3+4: shipping vs CM_NO_BEH3 differ in exactly their %d edits" % len(r3["edits"]))

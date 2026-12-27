@@ -119,7 +119,7 @@ def main():
     # Solo Mode (2026-12-05): its bytes are pinned by tools/tests/check_solo.py; the sections below check the rest
     sys.path.insert(0, os.path.join(ROOT, "tools", "tests"))
     import check_solo
-    rom = bytes(check_solo.solo_off_view(rom, orig))
+    rom = bytes(check_solo.solo_off_view(check_solo.playerart_off(rom), orig))      # player art: check_playerart.sh
     rom = bytes(cfru_legacy.legacy_off_view(rom, "unbound", ROOT))
 
     manifest = json.load(open(os.path.join(CM, "characters_manifest.json")))
